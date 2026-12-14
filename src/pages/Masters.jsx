@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 import api from '../api/client';
 import toast from 'react-hot-toast';
 import { TableSkeleton, Skeleton } from '../components/common/Skeleton';
-import { Search, Plus, Edit2, Trash2, ChevronLeft, ChevronRight, Save, X } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, ChevronLeft, ChevronRight, Save, X, Upload, FileSpreadsheet } from 'lucide-react';
 import { SearchableSelect } from '../components/common/SearchableSelect';
 
 const MASTER_CONFIG = {
@@ -280,6 +281,107 @@ export default function Masters() {
   // For selects that fetch data
   const [options, setOptions] = useState({});
 
+  // Full-page Excel upload state for Asset Types
+  const [uploadPage, setUploadPage] = useState(false);
+  const [uploadRows, setUploadRows] = useState([]);
+  const [uploadFileName, setUploadFileName] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [uploadResult, setUploadResult] = useState(null);
+
+  useEffect(() => {
+    setUploadPage(false);
+    setUploadRows([]);
+    setUploadFileName('');
+    setUploadError('');
+    setUploadResult(null);
+  }, [type]);
+
+  const downloadAssetTemplateExcel = () => {
+    const headers = ['asset_group', 'asset_name', 'sap_asset_class', 'block_key', 'procurement_indicator', 'status'];
+    const sampleRows = [
+      ['IT', 'Laptop / Workstation', '400010', 'IT', 'Y', 'Active'],
+      ['IT', 'Network Firewall', '400020', 'IT', 'Y', 'Active'],
+      ['Non IT', 'Hydraulic Jack', '200010', 'NI', 'Y', 'Active'],
+      ['Non IT', 'Workshop Air Compressor', '200020', 'NI', 'Y', 'Active'],
+    ];
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
+    ws['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 12 }, { wch: 22 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Asset_Types');
+    XLSX.writeFile(wb, 'GCARS_Asset_Types_Template.xlsx');
+  };
+
+  const handleAssetExcelFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError('');
+    setUploadResult(null);
+    setUploadFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const wb = XLSX.read(ev.target.result, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        if (!aoa || aoa.length < 2) {
+          setUploadRows([]);
+          setUploadError('File must contain a header row and at least one asset row.');
+          return;
+        }
+        const HEADER_MAP = {
+          asset_group: 'asset_group', group: 'asset_group', category: 'asset_group',
+          asset_name: 'asset_name', asset_type: 'asset_name', asset_type_name: 'asset_name', name: 'asset_name',
+          sap_asset_class: 'sap_asset_class', asset_class: 'sap_asset_class',
+          block_key: 'block_key',
+          procurement_indicator: 'procurement_indicator', pro_ind: 'procurement_indicator', procurement: 'procurement_indicator',
+          status: 'status'
+        };
+        const headers = aoa[0].map(h => {
+          const normH = String(h || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+          return HEADER_MAP[normH] || normH;
+        });
+        if (!headers.includes('asset_name') || !headers.includes('asset_group')) {
+          setUploadRows([]);
+          setUploadError('Missing required columns "asset_group" and "asset_name". Please use the Excel template.');
+          return;
+        }
+        const parsed = [];
+        for (let i = 1; i < aoa.length; i++) {
+          const cols = aoa[i];
+          if (!cols || cols.every(c => String(c ?? '').trim() === '')) continue;
+          const obj = {};
+          headers.forEach((k, idx) => { obj[k] = String(cols[idx] ?? '').trim(); });
+          if (!obj.status) obj.status = 'Active';
+          parsed.push(obj);
+        }
+        setUploadRows(parsed);
+        if (!parsed.length) setUploadError('No valid asset rows found in file.');
+      } catch {
+        setUploadRows([]);
+        setUploadError('Failed to parse file. Please upload a valid .xlsx, .xls, or .csv file.');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  const handleAssetBulkSubmit = async () => {
+    if (!uploadRows.length) return;
+    setUploading(true);
+    try {
+      const { data: res } = await api.post('/superadmin/asset-types/bulk-upload', { assets: uploadRows });
+      if (res.success) {
+        setUploadResult(res);
+        toast.success(res.message || 'Assets uploaded successfully');
+        loadData();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Bulk upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const loadData = useCallback(async () => {
     if (!config) return;
     setLoading(true);
@@ -349,6 +451,104 @@ export default function Masters() {
 
   const totalPages = Math.ceil(total / (config.paginated ? 50 : data.length || 1));
 
+  if (type === 'asset-types' && uploadPage) {
+    return (
+      <div className="page-content fade-in" style={{ maxWidth: '900px', margin: '0 auto' }}>
+        <div className="page-header" style={{ marginBottom: '20px' }}>
+          <div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setUploadPage(false)} style={{ marginBottom: '8px', padding: '4px 10px' }}>
+              ← Back to Manage Asset Type
+            </button>
+            <h1 className="page-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <FileSpreadsheet size={24} color="var(--primary)" /> Bulk Upload Asset Types (Excel / CSV)
+            </h1>
+            <p style={{ color: 'var(--text-muted)', marginTop: '4px' }}>
+              Upload an Excel (.xlsx / .xls) or CSV file to add or update Asset Types in bulk.
+            </p>
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div style={{ padding: '14px 16px', background: 'var(--bg-2)', borderRadius: '10px', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+              <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>Expected Columns</div>
+              <code>asset_group, asset_name, sap_asset_class, block_key, procurement_indicator, status</code>
+            </div>
+            <button type="button" className="btn btn-primary btn-sm" onClick={downloadAssetTemplateExcel} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <FileSpreadsheet size={14} /> Download Excel Template (.xlsx)
+            </button>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Select Excel (.xlsx / .xls) or CSV File</label>
+            <input type="file" accept=".xlsx,.xls,.csv" className="form-control" onChange={handleAssetExcelFile} />
+            {uploadFileName && <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}>Selected: <strong>{uploadFileName}</strong></div>}
+            {uploadError && <div style={{ color: 'var(--coral)', fontSize: '12.5px', marginTop: '6px', fontWeight: 600 }}>{uploadError}</div>}
+          </div>
+
+          {uploadRows.length > 0 && !uploadResult && (
+            <div>
+              <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--teal)', marginBottom: '8px' }}>
+                ✓ {uploadRows.length} asset row(s) ready to upload (Preview)
+              </div>
+              <div className="table-wrap horizontal-scroll" style={{ maxHeight: '280px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: '8px' }}>
+                <table style={{ fontSize: '12.5px' }}>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Asset Group</th>
+                      <th>Asset Type Name</th>
+                      <th>SAP Asset Class</th>
+                      <th>Block Key</th>
+                      <th>Procurement Ind.</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {uploadRows.slice(0, 25).map((r, idx) => (
+                      <tr key={idx}>
+                        <td>{idx + 1}</td>
+                        <td>{r.asset_group}</td>
+                        <td style={{ fontWeight: 600 }}>{r.asset_name}</td>
+                        <td>{r.sap_asset_class || '—'}</td>
+                        <td>{r.block_key || '—'}</td>
+                        <td>{r.procurement_indicator || '—'}</td>
+                        <td>{r.status}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {uploadResult && (
+            <div style={{ padding: '14px 16px', borderRadius: '10px', background: 'var(--bg-2)', border: '1px solid var(--border)' }}>
+              <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--teal)', marginBottom: '6px' }}>
+                ✓ {uploadResult.message}
+              </div>
+              <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+                Created: <strong>{uploadResult.created}</strong> · Updated: <strong>{uploadResult.updated}</strong> · Skipped: <strong>{uploadResult.failed || 0}</strong>
+              </div>
+              {uploadResult.errors?.length > 0 && (
+                <ul style={{ margin: '10px 0 0', paddingLeft: '18px', color: 'var(--coral)', fontSize: '12px', maxHeight: '140px', overflowY: 'auto' }}>
+                  {uploadResult.errors.map((eMsg, idx) => <li key={idx}>{eMsg}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', paddingTop: '14px', borderTop: '1px solid var(--border)' }}>
+            <button type="button" className="btn btn-ghost" onClick={() => setUploadPage(false)}>Back</button>
+            <button type="button" className="btn btn-primary" disabled={!uploadRows.length || uploading} onClick={handleAssetBulkSubmit} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Upload size={16} /> {uploading ? 'Uploading...' : `Upload ${uploadRows.length} Asset(s)`}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page-content fade-in">
       <div className="page-header">
@@ -356,7 +556,7 @@ export default function Masters() {
           <div className="kicker">Master Management</div>
           <h1 className="page-title">{config.title}</h1>
         </div>
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <div className="search-box">
             <Search size={18} className="search-icon" />
             <input 
@@ -367,6 +567,15 @@ export default function Masters() {
               onKeyDown={e => e.key === 'Enter' && loadData()}
             />
           </div>
+          {type === 'asset-types' && (
+            <button
+              className="btn btn-ghost"
+              style={{ border: '1px solid var(--primary)', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '6px' }}
+              onClick={() => { setUploadRows([]); setUploadFileName(''); setUploadError(''); setUploadResult(null); setUploadPage(true); }}
+            >
+              <Upload size={16} /> Bulk Upload Excel
+            </button>
+          )}
           <button className="btn btn-primary" onClick={() => navigate(`/masters/${type}/new`)}>
             <Plus size={18} /> Add New
           </button>
