@@ -48,11 +48,12 @@ const MASTER_CONFIG = {
     title: 'Asset Types',
     endpoint: '/superadmin/asset-types',
     fields: [
+      { key: 'asset_owner', label: 'Asset Owner', type: 'text', required: true, defaultValue: 'GCPL', placeholder: 'e.g. GCPL' },
       { key: 'asset_group', label: 'Asset Group', type: 'api-select', endpoint: '/superadmin/asset-groups', required: true },
-      { key: 'asset_name', label: 'Asset Type Name', type: 'text', required: true },
-      { key: 'sap_asset_class', label: 'SAP Asset Class (Optional)', type: 'text', numericOnly: true, placeholder: 'e.g. 4500, 8000, 3500' },
-      { key: 'block_key', label: 'Block Key (Numerical)', type: 'text', numericOnly: true, placeholder: 'e.g. 05, 07, 03' },
-      { key: 'procurement_indicator', label: 'Procurement Indicator', type: 'select', options: ['Y', 'N'] },
+      { key: 'asset_name', label: 'Asset Type', type: 'text', required: true },
+      { key: 'sap_asset_class', label: 'SAP Asset Class', type: 'text', numericOnly: true, required: true, placeholder: 'e.g. 4500, 8000, 3500' },
+      { key: 'block_key', label: 'Block Key (Numerical)', type: 'text', numericOnly: true, required: true, placeholder: 'e.g. 05, 07, 03' },
+      { key: 'procurement_indicator', label: 'Procurement Indicator', type: 'select', options: ['Y', 'N'], required: true, defaultValue: 'Y' },
       { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }
     ]
   },

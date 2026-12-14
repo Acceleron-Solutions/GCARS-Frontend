@@ -12,7 +12,7 @@ const MASTER_CONFIG = {
     title: 'Asset Group List',
     endpoint: '/superadmin/asset-groups',
     columns: [
-      { key: 'id', label: 'ID', width: '80px' },
+      { key: '_sl_no', label: 'SL No', type: 'sl_no', width: '70px' },
       { key: 'name', label: 'Asset Group Name' },
       { key: 'status', label: 'Status', type: 'badge' }
     ],
@@ -26,17 +26,19 @@ const MASTER_CONFIG = {
     title: 'Manage Asset Type',
     endpoint: '/superadmin/asset-types',
     columns: [
-      { key: 'id', label: 'ID', width: '80px' },
-      { key: 'group_name', label: 'Group' },
-      { key: 'name', label: 'Asset Type Name' },
+      { key: '_sl_no', label: 'SL No', type: 'sl_no', width: '70px' },
+      { key: 'asset_owner', label: 'Asset Owner' },
+      { key: 'name', label: 'Asset Type' },
+      { key: 'group_name', label: 'Asset Group' },
       { key: 'sap_asset_class', label: 'SAP Asset Class' },
       { key: 'block_key', label: 'Block Key' },
-      { key: 'procurement_indicator', label: 'Procurement Ind.' },
+      { key: 'procurement_indicator', label: 'Procurement Indicator' },
       { key: 'status', label: 'Status', type: 'badge' }
     ],
     fields: [
+      { key: 'asset_owner', label: 'Asset Owner', type: 'text', required: true },
       { key: 'group_id', label: 'Asset Group', type: 'api-select', endpoint: '/superadmin/asset-groups', required: true },
-      { key: 'name', label: 'Asset Type Name', type: 'text', required: true },
+      { key: 'name', label: 'Asset Type', type: 'text', required: true },
       { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }
     ],
     paginated: true
@@ -301,19 +303,19 @@ export default function Masters() {
   }, [type]);
 
   const downloadAssetTemplateExcel = () => {
-    const headers = ['asset_group', 'asset_name', 'sap_asset_class', 'block_key', 'procurement_indicator', 'status'];
+    const headers = ['asset_owner', 'asset_group', 'asset_name', 'sap_asset_class', 'block_key', 'procurement_indicator', 'status'];
     const sampleRows = [
-      ['IT', 'Laptop / Workstation', '4500', '05', 'Y', 'Active'],
-      ['IT', 'Network Firewall', '4500', '05', 'Y', 'Active'],
-      ['Non IT', 'Hydraulic Jack', '8000', '07', 'Y', 'Active'],
-      ['Non IT', 'Workshop Air Compressor', '3500', '03', 'Y', 'Active'],
+      ['GCPL', 'IT', 'Laptop / Workstation', '4500', '05', 'Y', 'Active'],
+      ['GCPL', 'IT', 'Network Firewall', '4500', '05', 'Y', 'Active'],
+      ['GCPL', 'Non IT', 'Hydraulic Jack', '8000', '07', 'Y', 'Active'],
+      ['GCPL', 'Non IT', 'Workshop Air Compressor', '3500', '03', 'Y', 'Active'],
     ];
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
-    ws['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 12 }, { wch: 22 }, { wch: 12 }];
+    ws['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 12 }, { wch: 22 }, { wch: 12 }];
     // Keep block_key cells as text so leading zeros (e.g. 05, 07, 03) are preserved
     for (let r = 1; r <= sampleRows.length; r++) {
-      const cellRef = XLSX.utils.encode_cell({ r, c: 3 });
+      const cellRef = XLSX.utils.encode_cell({ r, c: 4 });
       if (ws[cellRef]) { ws[cellRef].t = 's'; ws[cellRef].z = '@'; }
     }
     XLSX.utils.book_append_sheet(wb, ws, 'Asset_Types');
@@ -338,6 +340,7 @@ export default function Masters() {
           return;
         }
         const HEADER_MAP = {
+          asset_owner: 'asset_owner', company: 'asset_owner', owner: 'asset_owner',
           asset_group: 'asset_group', group: 'asset_group', category: 'asset_group',
           asset_name: 'asset_name', asset_type: 'asset_name', asset_type_name: 'asset_name', name: 'asset_name',
           sap_asset_class: 'sap_asset_class', asset_class: 'sap_asset_class',
@@ -480,9 +483,9 @@ export default function Masters() {
           <div style={{ padding: '14px 16px', background: 'var(--bg-2)', borderRadius: '10px', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
               <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>Expected Columns</div>
-              <code>asset_group, asset_name, sap_asset_class, block_key, procurement_indicator, status</code>
+              <code>asset_owner, asset_group, asset_name, sap_asset_class, block_key, procurement_indicator, status</code>
               <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                <code>block_key</code> must be numerical (e.g. <code>05</code>, <code>07</code>, <code>03</code>); <code>procurement_indicator</code> is <code>Y</code> or <code>N</code>.
+                <code>block_key</code> &amp; <code>sap_asset_class</code> must be numerical (e.g. <code>05</code>, <code>4500</code>); <code>procurement_indicator</code> is <code>Y</code> or <code>N</code>. Duplicate Asset Types are automatically skipped.
               </div>
             </div>
             <button type="button" className="btn btn-primary btn-sm" onClick={downloadAssetTemplateExcel} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -506,12 +509,13 @@ export default function Masters() {
                 <table style={{ fontSize: '12.5px' }}>
                   <thead>
                     <tr>
-                      <th>#</th>
+                      <th>SL No</th>
+                      <th>Asset Owner</th>
                       <th>Asset Group</th>
-                      <th>Asset Type Name</th>
+                      <th>Asset Type</th>
                       <th>SAP Asset Class</th>
                       <th>Block Key</th>
-                      <th>Procurement Ind.</th>
+                      <th>Procurement Indicator</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -519,6 +523,7 @@ export default function Masters() {
                     {uploadRows.slice(0, 25).map((r, idx) => (
                       <tr key={idx}>
                         <td>{idx + 1}</td>
+                        <td>{r.asset_owner || 'GCPL'}</td>
                         <td>{r.asset_group}</td>
                         <td style={{ fontWeight: 600 }}>{r.asset_name}</td>
                         <td>{r.sap_asset_class || '—'}</td>
@@ -647,7 +652,9 @@ export default function Masters() {
                   <tr key={config.idKey ? row[config.idKey] : (row.id || row.emp_no || i)}>
                     {config.columns.map(col => (
                       <td key={col.key}>
-                        {col.type === 'badge' ? (
+                        {col.type === 'sl_no' ? (
+                          (config.paginated ? (page - 1) * 50 : 0) + i + 1
+                        ) : col.type === 'badge' ? (
                           <span className={`badge ${row[col.key] === 'Active' ? 'badge-success' : 'badge-danger'}`}>
                             {row[col.key]}
                           </span>
