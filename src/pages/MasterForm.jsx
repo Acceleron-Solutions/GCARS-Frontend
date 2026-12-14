@@ -50,7 +50,9 @@ const MASTER_CONFIG = {
     fields: [
       { key: 'asset_group', label: 'Asset Group', type: 'api-select', endpoint: '/superadmin/asset-groups', required: true },
       { key: 'asset_name', label: 'Asset Type Name', type: 'text', required: true },
-      { key: 'sap_asset_class', label: 'SAP Asset Class (Optional)', type: 'text', placeholder: 'e.g. 1000' },
+      { key: 'sap_asset_class', label: 'SAP Asset Class (Optional)', type: 'text', numericOnly: true, placeholder: 'e.g. 4500, 8000, 3500' },
+      { key: 'block_key', label: 'Block Key (Numerical)', type: 'text', numericOnly: true, placeholder: 'e.g. 05, 07, 03' },
+      { key: 'procurement_indicator', label: 'Procurement Indicator', type: 'select', options: ['Y', 'N'] },
       { key: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] }
     ]
   },
@@ -483,8 +485,13 @@ export default function MasterForm() {
                   <input 
                     type={field.type} 
                     className="form-control" 
-                    value={form[field.key] || ''}
-                    onChange={e => setForm({ ...form, [field.key]: e.target.value })}
+                    value={form[field.key] ?? ''}
+                    onChange={e => {
+                      const val = field.numericOnly ? e.target.value.replace(/\D/g, '') : e.target.value;
+                      setForm({ ...form, [field.key]: val });
+                    }}
+                    inputMode={field.numericOnly ? 'numeric' : undefined}
+                    pattern={field.numericOnly ? '[0-9]*' : undefined}
                     required={field.required}
                     disabled={id && field.disabledOnEdit}
                     placeholder={field.placeholder || ''}

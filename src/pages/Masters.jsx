@@ -29,6 +29,9 @@ const MASTER_CONFIG = {
       { key: 'id', label: 'ID', width: '80px' },
       { key: 'group_name', label: 'Group' },
       { key: 'name', label: 'Asset Type Name' },
+      { key: 'sap_asset_class', label: 'SAP Asset Class' },
+      { key: 'block_key', label: 'Block Key' },
+      { key: 'procurement_indicator', label: 'Procurement Ind.' },
       { key: 'status', label: 'Status', type: 'badge' }
     ],
     fields: [
@@ -300,14 +303,19 @@ export default function Masters() {
   const downloadAssetTemplateExcel = () => {
     const headers = ['asset_group', 'asset_name', 'sap_asset_class', 'block_key', 'procurement_indicator', 'status'];
     const sampleRows = [
-      ['IT', 'Laptop / Workstation', '400010', 'IT', 'Y', 'Active'],
-      ['IT', 'Network Firewall', '400020', 'IT', 'Y', 'Active'],
-      ['Non IT', 'Hydraulic Jack', '200010', 'NI', 'Y', 'Active'],
-      ['Non IT', 'Workshop Air Compressor', '200020', 'NI', 'Y', 'Active'],
+      ['IT', 'Laptop / Workstation', '4500', '05', 'Y', 'Active'],
+      ['IT', 'Network Firewall', '4500', '05', 'Y', 'Active'],
+      ['Non IT', 'Hydraulic Jack', '8000', '07', 'Y', 'Active'],
+      ['Non IT', 'Workshop Air Compressor', '3500', '03', 'Y', 'Active'],
     ];
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
     ws['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 12 }, { wch: 22 }, { wch: 12 }];
+    // Keep block_key cells as text so leading zeros (e.g. 05, 07, 03) are preserved
+    for (let r = 1; r <= sampleRows.length; r++) {
+      const cellRef = XLSX.utils.encode_cell({ r, c: 3 });
+      if (ws[cellRef]) { ws[cellRef].t = 's'; ws[cellRef].z = '@'; }
+    }
     XLSX.utils.book_append_sheet(wb, ws, 'Asset_Types');
     XLSX.writeFile(wb, 'GCARS_Asset_Types_Template.xlsx');
   };
@@ -473,6 +481,9 @@ export default function Masters() {
             <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
               <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>Expected Columns</div>
               <code>asset_group, asset_name, sap_asset_class, block_key, procurement_indicator, status</code>
+              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                <code>block_key</code> must be numerical (e.g. <code>05</code>, <code>07</code>, <code>03</code>); <code>procurement_indicator</code> is <code>Y</code> or <code>N</code>.
+              </div>
             </div>
             <button type="button" className="btn btn-primary btn-sm" onClick={downloadAssetTemplateExcel} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <FileSpreadsheet size={14} /> Download Excel Template (.xlsx)
