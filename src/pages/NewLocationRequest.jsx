@@ -46,6 +46,16 @@ export default function NewLocationRequest() {
   const [bfuns, setBfuns] = useState([]);
   const [locations, setLocations] = useState([]);
   const [allocations, setAllocations] = useState([]);
+  const [profile, setProfile] = useState(user);
+
+  useEffect(() => {
+    setProfile(user);
+    if (user && (!user.compcode || !user.desg || !user.supervisor_name)) {
+      api.get('/auth/me').then(r => {
+        if (r.data?.success && r.data.user) setProfile(r.data.user);
+      }).catch(() => {});
+    }
+  }, [user]);
 
   useEffect(() => {
     Promise.all([
@@ -183,13 +193,13 @@ export default function NewLocationRequest() {
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px 24px' }}>
           {[
-            { label: 'Company Code', value: user?.compcode },
-            { label: 'Designation', value: user?.desg },
-            { label: 'Employee Code', value: user?.emp_no },
-            { label: 'Supervisor Name', value: user?.supervisor_name },
-            { label: 'Employee Name', value: user?.name || user?.username },
-            { label: 'Territory', value: user?.territory },
-            { label: 'Grade', value: user?.grade },
+            { label: 'Company Code', value: profile?.compcode },
+            { label: 'Designation', value: profile?.desg },
+            { label: 'Employee Code', value: profile?.emp_no },
+            { label: 'Supervisor Name', value: profile?.supervisor_name || profile?.rpt_to },
+            { label: 'Employee Name', value: profile?.name || profile?.username },
+            { label: 'Territory', value: profile?.territory },
+            { label: 'Grade', value: profile?.grade },
           ].map((item, idx) => (
             <div key={idx} style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
