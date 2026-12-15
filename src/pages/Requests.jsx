@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
@@ -139,15 +140,15 @@ export default function Requests({ defaultView = '' }) {
             />
           </div>
           <div style={{ width: '180px' }}>
-            <select style={{ height: '48px', borderRadius: '12px', border: '1px solid var(--border-2)', background: 'var(--bg-main)', fontWeight: 600, color: view ? 'var(--primary)' : 'inherit' }} className="form-control" value={view} onChange={e => { setView(e.target.value); setPage(1); }}>
+            <SmartSelect style={{ height: '48px', borderRadius: '12px', border: '1px solid var(--border-2)', background: 'var(--bg-main)', fontWeight: 600, color: view ? 'var(--primary)' : 'inherit' }} className="form-control" value={view} onChange={e => { setView(e.target.value); setPage(1); }}>
               <option value="">View: All Relevant</option>
               <option value="to_approve">Action Required</option>
               <option value="my_requests">My Raised Requests</option>
               <option value="history">Approval History</option>
-            </select>
+            </SmartSelect>
           </div>
           <div style={{ width: '180px' }}>
-            <select style={{ height: '48px', borderRadius: '12px', border: '1px solid var(--border-2)', background: 'var(--bg-main)' }} className="form-control" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}>
+            <SmartSelect style={{ height: '48px', borderRadius: '12px', border: '1px solid var(--border-2)', background: 'var(--bg-main)' }} className="form-control" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}>
               <option value="">Status: All Levels</option>
               <optgroup label="Workflow Status">
                 <option value="Initiated">Initiated</option>
@@ -165,15 +166,15 @@ export default function Requests({ defaultView = '' }) {
                 <option value="Invoice Uploaded">Invoice Uploaded</option>
                 <option value="Capitalized">Capitalized</option>
               </optgroup>
-            </select>
+            </SmartSelect>
           </div>
           <div style={{ width: '150px' }}>
-            <select style={{ height: '48px', borderRadius: '12px', border: '1px solid var(--border-2)', background: 'var(--bg-main)' }} className="form-control" value={type} onChange={e => { setType(e.target.value); setPage(1); }}>
+            <SmartSelect style={{ height: '48px', borderRadius: '12px', border: '1px solid var(--border-2)', background: 'var(--bg-main)' }} className="form-control" value={type} onChange={e => { setType(e.target.value); setPage(1); }}>
               <option value="">Policy: All</option>
               <option value="CAPEX">CAPEX</option>
               <option value="OPEX">OPEX</option>
               <option value="BULK">BULK</option>
-            </select>
+            </SmartSelect>
           </div>
           <button className="btn btn-ghost" style={{ height: '48px', borderRadius: '12px', padding: '0 20px' }} onClick={() => { setSearch(''); setStatus(''); setType(''); setView(''); setPage(1); }}>
             Reset Filters

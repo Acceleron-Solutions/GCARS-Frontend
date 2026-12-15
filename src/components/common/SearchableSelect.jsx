@@ -13,8 +13,8 @@ export const SearchableSelect = ({
   name,
   id
 }) => {
-  // Find the currently selected object based on value
-  const selectedOption = options.find(opt => opt.value === value) || null;
+  // Find the currently selected object based on value (string-safe)
+  const selectedOption = options.find(opt => String(opt.value) === String(value)) || null;
 
   const handleChange = (selected) => {
     // If cleared, selected is null
@@ -116,7 +116,10 @@ export const SearchableSelect = ({
         placeholder={placeholder}
         isClearable={isClearable}
         isDisabled={isDisabled}
-        styles={customStyles}
+        isSearchable
+        menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+        menuPosition="fixed"
+        styles={{ ...customStyles, menuPortal: base => ({ ...base, zIndex: 9999 }) }}
         classNamePrefix="react-select"
         theme={(theme) => ({
           ...theme,

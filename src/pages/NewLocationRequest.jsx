@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
@@ -227,24 +228,24 @@ export default function NewLocationRequest() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
             <div className="form-group">
               <label className="form-label">Target SBU *</label>
-              <select className="form-control" required value={form.loc_sbu} onChange={e => setForm({ ...form, loc_sbu: e.target.value, budget_allocation_id: '' })}>
+              <SmartSelect className="form-control" required value={form.loc_sbu} onChange={e => setForm({ ...form, loc_sbu: e.target.value, budget_allocation_id: '' })}>
                 <option value="">— Select SBU —</option>
                 {sbus.map(s => <option key={s.id} value={s.id}>{s.sbu_name}</option>)}
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Broad Function *</label>
-              <select className="form-control" required value={form.lcc_bfn} onChange={e => setForm({ ...form, lcc_bfn: e.target.value, budget_allocation_id: '' })}>
+              <SmartSelect className="form-control" required value={form.lcc_bfn} onChange={e => setForm({ ...form, lcc_bfn: e.target.value, budget_allocation_id: '' })}>
                 <option value="">— Select Broad Function —</option>
                 {bfuns.map(b => <option key={b.id} value={b.id}>{b.b_func}</option>)}
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Target Location *</label>
-              <select className="form-control" required value={form.loc_id} onChange={e => handleLocationChange(e.target.value)}>
+              <SmartSelect className="form-control" required value={form.loc_id} onChange={e => handleLocationChange(e.target.value)}>
                 <option value="">— Select Location —</option>
                 {locations.map(l => <option key={l.id} value={l.id}>{l.location} {l.loc_code ? `(${l.loc_code})` : ''}</option>)}
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Plant</label>
@@ -269,7 +270,7 @@ export default function NewLocationRequest() {
             </div>
             <div className="form-group">
               <label className="form-label">Budget Type *</label>
-              <select className="form-control" required value={form.budget_type} onChange={e => {
+              <SmartSelect className="form-control" required value={form.budget_type} onChange={e => {
                 const val = e.target.value;
                 const isOpexVal = Number(val) === 3;
                 setForm({
@@ -281,26 +282,26 @@ export default function NewLocationRequest() {
                 });
               }}>
                 {budgetTypes.map(bt => <option key={bt.id} value={bt.id}>{bt.budget_type}</option>)}
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Asset Group *</label>
-              <select className="form-control" required value={form.asset_group} onChange={e => setForm({ ...form, asset_group: e.target.value, asset_type: '' })}>
+              <SmartSelect className="form-control" required value={form.asset_group} onChange={e => setForm({ ...form, asset_group: e.target.value, asset_type: '' })}>
                 <option value="">— Select Asset Group —</option>
                 {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Asset Type *</label>
-              <select className="form-control" required value={form.asset_type} onChange={e => setForm({ ...form, asset_type: e.target.value })}>
+              <SmartSelect className="form-control" required value={form.asset_type} onChange={e => setForm({ ...form, asset_type: e.target.value })}>
                 <option value="">— Select Asset Type —</option>
                 {assetTypes.map(at => <option key={at.id} value={at.id}>{at.asset_name}</option>)}
-              </select>
+              </SmartSelect>
             </div>
             {form.request_type !== 'OPEX' && Number(form.budget_type) !== 3 && (
               <div className="form-group" style={{ gridColumn: 'span 2' }}>
                 <label className="form-label">Matching Budget Pool</label>
-                <select className="form-control" value={form.budget_allocation_id} onChange={e => setForm({ ...form, budget_allocation_id: e.target.value })}>
+                <SmartSelect className="form-control" value={form.budget_allocation_id} onChange={e => setForm({ ...form, budget_allocation_id: e.target.value })}>
                   <option value="">— Auto-match / None —</option>
                   {allocations.map(a => {
                     const avail = Number(a.budgeted_amount || 0) - Number(a.committed_amount || 0) - Number(a.budget_amount_consumed || 0);
@@ -310,7 +311,7 @@ export default function NewLocationRequest() {
                       </option>
                     );
                   })}
-                </select>
+                </SmartSelect>
               </div>
             )}
           </div>
@@ -341,10 +342,10 @@ export default function NewLocationRequest() {
             </div>
             <div className="form-group">
               <label className="form-label">Procurement Basis *</label>
-              <select className="form-control" value={form.procurement} onChange={e => setForm({ ...form, procurement: e.target.value })}>
+              <SmartSelect className="form-control" value={form.procurement} onChange={e => setForm({ ...form, procurement: e.target.value })}>
                 <option value="new">New</option>
                 <option value="replacement">Replacement</option>
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Quantity *</label>

@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import * as XLSX from 'xlsx';
 import api from '../api/client';
@@ -922,19 +923,19 @@ export default function BudgetAllocation() {
       <div className="card" style={{ marginBottom: '24px', padding: '16px', display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ fontWeight: 700, fontSize: '11px', color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Year</div>
-          <select
+          <SmartSelect
             style={{ width: '120px', fontWeight: 600 }}
             className="form-control"
             value={yearFilter}
             onChange={e => setYearFilter(e.target.value)}
           >
             {years.map(y => <option key={y} value={y}>{y}</option>)}
-          </select>
+          </SmartSelect>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ fontWeight: 700, fontSize: '11px', color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Category</div>
-          <select
+          <SmartSelect
             style={{ width: '130px', fontWeight: 600 }}
             className="form-control"
             value={groupFilter}
@@ -942,12 +943,12 @@ export default function BudgetAllocation() {
           >
             <option value="">All Categories</option>
             {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
-          </select>
+          </SmartSelect>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ fontWeight: 700, fontSize: '11px', color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Type</div>
-          <select
+          <SmartSelect
             style={{ width: '160px', fontWeight: 600 }}
             className="form-control"
             value={typeFilter}
@@ -955,7 +956,7 @@ export default function BudgetAllocation() {
           >
             <option value="">All Types</option>
             {budgetTypes.map(bt => <option key={bt.id} value={bt.id}>{bt.budget_type}</option>)}
-          </select>
+          </SmartSelect>
         </div>
 
         <div className="search-wrap" style={{ maxWidth: '220px' }}>
@@ -1106,7 +1107,7 @@ export default function BudgetAllocation() {
                 </div>
                 <div className="form-group">
                   <label className="form-label">SBU</label>
-                  <select
+                  <SmartSelect
                     className="form-control"
                     value={entityForm.sbu_id}
                     onChange={e => {
@@ -1116,11 +1117,11 @@ export default function BudgetAllocation() {
                   >
                     <option value="">---Select (ALL)---</option>
                     {sbus.map(s => <option key={s.id} value={s.id}>{s.sbu_name}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
                 <div className="form-group">
                   <label className="form-label">Broad Function</label>
-                  <select
+                  <SmartSelect
                     className="form-control"
                     value={entityForm.b_fun_id}
                     onChange={e => {
@@ -1130,11 +1131,11 @@ export default function BudgetAllocation() {
                   >
                     <option value="">---Select (ALL)---</option>
                     {functions.map(fn => <option key={fn.id} value={fn.id}>{fn.b_func}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
                 <div className="form-group">
                   <label className="form-label">Location <small>(Optional)</small></label>
-                  <select
+                  <SmartSelect
                     className="form-control"
                     value={entityForm.loc_id}
                     onChange={e => {
@@ -1144,7 +1145,7 @@ export default function BudgetAllocation() {
                   >
                     <option value="">---Select (ALL Locations)---</option>
                     {locations.map(l => <option key={l.id} value={l.id}>{l.location}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
@@ -1223,7 +1224,7 @@ export default function BudgetAllocation() {
                 <div className="form-row">
                   <div className="form-group">
                     <label className="form-label">Asset Group</label>
-                    <select
+                    <SmartSelect
                       className="form-control"
                       value={form.asset_group}
                       onChange={e => setForm({ ...form, asset_group: e.target.value, asset_type: '' })}
@@ -1232,12 +1233,12 @@ export default function BudgetAllocation() {
                     >
                       <option value="">Select Group...</option>
                       {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
-                    </select>
+                    </SmartSelect>
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">Budget Type</label>
-                    <select
+                    <SmartSelect
                       className="form-control"
                       value={form.budget_type}
                       onChange={e => setForm({ ...form, budget_type: e.target.value })}
@@ -1246,14 +1247,14 @@ export default function BudgetAllocation() {
                     >
                       <option value="">Select Type...</option>
                       {budgetTypes.map(bt => <option key={bt.id} value={bt.id}>{bt.budget_type}</option>)}
-                    </select>
+                    </SmartSelect>
                   </div>
                 </div>
 
                 <div className="form-row">
                   <div className="form-group">
                     <label className="form-label">Asset Type <small>(Optional)</small></label>
-                    <select
+                    <SmartSelect
                       className="form-control"
                       value={form.asset_type || ''}
                       onChange={e => {
@@ -1267,7 +1268,7 @@ export default function BudgetAllocation() {
                       {assetTypes.filter(t => !form.asset_group || String(t.asset_group) === String(form.asset_group)).map(at => (
                         <option key={at.id} value={at.id}>{at.asset_name}</option>
                       ))}
-                    </select>
+                    </SmartSelect>
                   </div>
 
                   <div className="form-group">
@@ -1297,7 +1298,7 @@ export default function BudgetAllocation() {
                   </div>
                   <div className="form-group">
                     <label className="form-label">Year *</label>
-                    <select
+                    <SmartSelect
                       className="form-control"
                       value={form.year || yearFilter}
                       onChange={e => setForm({ ...form, year: Number(e.target.value) })}
@@ -1305,7 +1306,7 @@ export default function BudgetAllocation() {
                       required
                     >
                       {years.map(y => <option key={y} value={y}>{y}</option>)}
-                    </select>
+                    </SmartSelect>
                   </div>
                 </div>
 
@@ -1322,10 +1323,10 @@ export default function BudgetAllocation() {
                 {modal.mode === 'edit' && (
                   <div className="form-group">
                     <label className="form-label">Status</label>
-                    <select className="form-control" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
+                    <SmartSelect className="form-control" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
-                    </select>
+                    </SmartSelect>
                   </div>
                 )}
               </div>
@@ -1377,9 +1378,9 @@ export default function BudgetAllocation() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', alignItems: 'center', padding: '12px 14px', background: 'var(--bg-2)', borderRadius: '10px', border: '1px solid var(--border)' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ marginBottom: '4px' }}>Target Year</label>
-                  <select className="form-control" value={uploadYear} onChange={e => setUploadYear(Number(e.target.value))}>
+                  <SmartSelect className="form-control" value={uploadYear} onChange={e => setUploadYear(Number(e.target.value))}>
                     {years.map(y => <option key={y} value={y}>{y}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', cursor: 'pointer', marginTop: '18px' }}>
                   <input type="checkbox" checked={overrideYear} onChange={e => setOverrideYear(e.target.checked)} />
@@ -1495,15 +1496,15 @@ export default function BudgetAllocation() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div className="form-group">
                     <label className="form-label">Source Year</label>
-                    <select className="form-control" value={copySourceYear} onChange={e => setCopySourceYear(Number(e.target.value))}>
+                    <SmartSelect className="form-control" value={copySourceYear} onChange={e => setCopySourceYear(Number(e.target.value))}>
                       {years.map(y => <option key={y} value={y}>{y}</option>)}
-                    </select>
+                    </SmartSelect>
                   </div>
                   <div className="form-group">
                     <label className="form-label">Target New Year</label>
-                    <select className="form-control" value={copyTargetYear} onChange={e => setCopyTargetYear(Number(e.target.value))}>
+                    <SmartSelect className="form-control" value={copyTargetYear} onChange={e => setCopyTargetYear(Number(e.target.value))}>
                       {years.map(y => <option key={y} value={y}>{y}</option>)}
-                    </select>
+                    </SmartSelect>
                   </div>
                 </div>
               </div>

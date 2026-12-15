@@ -22,6 +22,7 @@
  *    fullWidth     – Spans both grid columns
  * ============================================================
  */
+import SmartSelect from '../components/common/SmartSelect';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api/client';
@@ -345,14 +346,14 @@ export default function MasterForm() {
                 <label className="form-label">{field.label}{field.required && <span className="text-danger">*</span>}</label>
                 
                 {field.type === 'select' ? (
-                  <select 
+                  <SmartSelect 
                     className="form-control"
                     value={form[field.key] || ''}
                     onChange={e => setForm({ ...form, [field.key]: e.target.value })}
                     required={field.required}
                   >
                     {field.options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                  </select>
+                  </SmartSelect>
                 ) : field.type === 'api-select' ? (
                   <div style={{ position: 'relative' }}>
                     <div className="search-wrap">

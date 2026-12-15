@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
@@ -326,18 +327,18 @@ export default function NewRequest() {
             {!multiAsset ? (
               <div className="form-group">
                 <label className="form-label">Asset Group<span style={{ color: 'var(--coral)' }}>*</span></label>
-                <select className="form-control" value={form.asset_group} onChange={handleAssetGroupChange} required>
+                <SmartSelect className="form-control" value={form.asset_group} onChange={handleAssetGroupChange} required>
                   <option value="">--- Select Asset Group ---</option>
                   {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
-                </select>
+                </SmartSelect>
               </div>
             ) : (
               <div className="form-group">
                 <label className="form-label">Budget Type<span style={{ color: 'var(--coral)' }}>*</span></label>
-                <select className="form-control" value={form.budget_type} onChange={set('budget_type')} required>
+                <SmartSelect className="form-control" value={form.budget_type} onChange={set('budget_type')} required>
                   <option value="">--- Select Request Type ---</option>
                   {budgetTypes.map(bt => <option key={bt.id} value={bt.id}>{bt.budget_type}</option>)}
-                </select>
+                </SmartSelect>
               </div>
             )}
 
@@ -346,17 +347,17 @@ export default function NewRequest() {
               <>
                 <div className="form-group">
                   <label className="form-label">Asset Type<span style={{ color: 'var(--coral)' }}>*</span></label>
-                  <select className="form-control" value={form.asset_type} onChange={set('asset_type')} required disabled={!form.asset_group}>
+                  <SmartSelect className="form-control" value={form.asset_type} onChange={set('asset_type')} required disabled={!form.asset_group}>
                     <option value="">--- Select Asset Type ---</option>
                     {assetTypes.filter(t => String(t.asset_group) === String(form.asset_group)).map(at => <option key={at.id} value={at.id}>{at.asset_name}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
                 <div className="form-group">
                   <label className="form-label">Budget Type<span style={{ color: 'var(--coral)' }}>*</span></label>
-                  <select className="form-control" value={form.budget_type} onChange={set('budget_type')} required>
+                  <SmartSelect className="form-control" value={form.budget_type} onChange={set('budget_type')} required>
                     <option value="">--- Select Request Type ---</option>
                     {budgetTypes.map(bt => <option key={bt.id} value={bt.id}>{bt.budget_type}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
               </>
             )}
@@ -460,17 +461,17 @@ export default function NewRequest() {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label className="form-label">Asset Group<span style={{ color: 'var(--coral)' }}>*</span></label>
-                        <select className="form-control" value={item.asset_group || ''} onChange={e => setItems(it => it.map((x, j) => j === idx ? { ...x, asset_group: e.target.value, asset_type: '' } : x))} required>
+                        <SmartSelect className="form-control" value={item.asset_group || ''} onChange={e => setItems(it => it.map((x, j) => j === idx ? { ...x, asset_group: e.target.value, asset_type: '' } : x))} required>
                           <option value="">--- Select Asset Group ---</option>
                           {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
-                        </select>
+                        </SmartSelect>
                       </div>
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label className="form-label">Asset Type<span style={{ color: 'var(--coral)' }}>*</span></label>
-                        <select className="form-control" value={item.asset_type} onChange={e => setItems(it => it.map((x, j) => j === idx ? { ...x, asset_type: e.target.value } : x))} required disabled={!item.asset_group}>
+                        <SmartSelect className="form-control" value={item.asset_type} onChange={e => setItems(it => it.map((x, j) => j === idx ? { ...x, asset_type: e.target.value } : x))} required disabled={!item.asset_group}>
                           <option value="">--- Select Asset Type ---</option>
                           {assetTypes.filter(t => String(t.asset_group) === String(item.asset_group)).map(at => <option key={at.id} value={at.id}>{at.asset_name}</option>)}
-                        </select>
+                        </SmartSelect>
                       </div>
 
                       <div className="form-group" style={{ marginBottom: 0 }}>

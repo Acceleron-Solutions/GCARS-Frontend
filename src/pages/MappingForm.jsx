@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api/client';
@@ -215,7 +216,7 @@ export default function MappingForm() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px', marginBottom: '28px' }}>
           <div className="form-group">
             <label className="form-label">Asset Group <span style={{ color: 'var(--coral)' }}>*</span></label>
-            <select
+            <SmartSelect
               className="form-control"
               value={form.asset_group || ''}
               onChange={(e) => handleAssetGroupChange(e.target.value)}
@@ -223,12 +224,12 @@ export default function MappingForm() {
             >
               <option value="">Select Asset Group...</option>
               {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
-            </select>
+            </SmartSelect>
           </div>
 
           <div className="form-group">
             <label className="form-label">Asset Type <span style={{ color: 'var(--coral)' }}>*</span></label>
-            <select
+            <SmartSelect
               className="form-control"
               value={form.asset_type || ''}
               onChange={(e) => handleAssetTypeChange(e.target.value)}
@@ -238,7 +239,7 @@ export default function MappingForm() {
               {filteredAssetTypes.map(at => (
                 <option key={at.id} value={at.id}>{at.name || at.asset_name} {at.group_name ? `(${at.group_name})` : ''}</option>
               ))}
-            </select>
+            </SmartSelect>
           </div>
         </div>
 
@@ -276,7 +277,7 @@ export default function MappingForm() {
                       <span style={{ cursor: 'pointer', fontWeight: 800 }} onClick={() => removeItemFromRow(index, 'sbu', s)}>×</span>
                     </span>
                   ))}
-                  <select
+                  <SmartSelect
                     className="form-control"
                     style={{ border: 'none', background: 'transparent', height: '28px', padding: '0 4px', fontSize: '12.5px', minWidth: '130px', flex: 1 }}
                     value=""
@@ -287,7 +288,7 @@ export default function MappingForm() {
                     {sbus
                       .filter(s => !row.sbu.includes(s.sbu_name) && !row.sbu.includes(String(s.id)))
                       .map(s => <option key={s.id} value={s.sbu_name}>{s.sbu_name}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
               </div>
 
@@ -301,7 +302,7 @@ export default function MappingForm() {
                       <span style={{ cursor: 'pointer', fontWeight: 800 }} onClick={() => removeItemFromRow(index, 'b_fun', f)}>×</span>
                     </span>
                   ))}
-                  <select
+                  <SmartSelect
                     className="form-control"
                     style={{ border: 'none', background: 'transparent', height: '28px', padding: '0 4px', fontSize: '12.5px', minWidth: '130px', flex: 1 }}
                     value=""
@@ -312,14 +313,14 @@ export default function MappingForm() {
                     {broadFunctions
                       .filter(bf => !row.b_fun.includes(String(bf.id)))
                       .map(bf => <option key={bf.id} value={bf.id}>{bf.name}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
               </div>
 
               {/* Budget Owner Select */}
               <div>
                 <label className="form-label">Designated Budget Owner <span style={{ color: 'var(--coral)' }}>*</span></label>
-                <select
+                <SmartSelect
                   className="form-control"
                   value={row.owner_id || ''}
                   onChange={(e) => updateRow(index, 'owner_id', e.target.value)}
@@ -332,7 +333,7 @@ export default function MappingForm() {
                       {o.head}{o.emp_name ? ` — ${o.emp_name} (${o.emp_no})` : ''}
                     </option>
                   ))}
-                </select>
+                </SmartSelect>
               </div>
 
               {/* Row Actions */}

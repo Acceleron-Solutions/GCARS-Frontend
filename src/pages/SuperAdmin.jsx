@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/client';
@@ -139,18 +140,18 @@ function StepModal({ step, sbus = [], onClose, onSave }) {
             </div>
             <div className="form-group">
               <label className="form-label">Role</label>
-              <select className="form-control" value={form.role_key} onChange={e => set('role_key', e.target.value)}>
+              <SmartSelect className="form-control" value={form.role_key} onChange={e => set('role_key', e.target.value)}>
                 {ROLE_OPTIONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-              </select>
+              </SmartSelect>
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">Department / SBU</label>
-              <select className="form-control" value={form.department} onChange={e => set('department', e.target.value)}>
+              <SmartSelect className="form-control" value={form.department} onChange={e => set('department', e.target.value)}>
                 <option value="All">Global (All Depts)</option>
                 {sbus.map(s => <option key={s.sbu_name} value={s.sbu_name}>{s.sbu_name}</option>)}
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Step Name</label>
@@ -178,16 +179,16 @@ function StepModal({ step, sbus = [], onClose, onSave }) {
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">Applies To</label>
-              <select className="form-control" value={form.applies_to} onChange={e => set('applies_to', e.target.value)}>
+              <SmartSelect className="form-control" value={form.applies_to} onChange={e => set('applies_to', e.target.value)}>
                 {APPLIES_OPTIONS.map(v => <option key={v} value={v}>{v}</option>)}
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Status</label>
-              <select className="form-control" value={form.is_active ? '1' : '0'} onChange={e => set('is_active', e.target.value === '1')}>
+              <SmartSelect className="form-control" value={form.is_active ? '1' : '0'} onChange={e => set('is_active', e.target.value === '1')}>
                 <option value="1">Active</option>
                 <option value="0">Inactive</option>
-              </select>
+              </SmartSelect>
             </div>
           </div>
           <div className="form-group">
@@ -247,20 +248,20 @@ function FlowModal({ flow, onClose, onSave }) {
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">Type</label>
-              <select className="form-control" value={form.request_type} onChange={e => set('request_type', e.target.value)}>
+              <SmartSelect className="form-control" value={form.request_type} onChange={e => set('request_type', e.target.value)}>
                 <option value="BOTH">BOTH</option>
                 <option value="CAPEX">CAPEX</option>
                 <option value="OPEX">OPEX</option>
                 <option value="IT_ASSETS">IT ASSETS (IT Hardware &amp; Software)</option>
                 <option value="BULK">BULK (Bulk Requests)</option>
-              </select>
+              </SmartSelect>
             </div>
             <div className="form-group">
               <label className="form-label">Status</label>
-              <select className="form-control" value={form.is_active ? '1' : '0'} onChange={e => set('is_active', e.target.value === '1')}>
+              <SmartSelect className="form-control" value={form.is_active ? '1' : '0'} onChange={e => set('is_active', e.target.value === '1')}>
                 <option value="1">Active</option>
                 <option value="0">Inactive</option>
-              </select>
+              </SmartSelect>
             </div>
           </div>
           <div className="form-row">
@@ -493,10 +494,10 @@ function UserModal({ mode, form, setForm, onClose, onSave, onBulkUpload, sbus = 
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">SBU / Business Unit</label>
-                  <select className="form-control" value={form.sbu || ''} onChange={e => setF('sbu', e.target.value)}>
+                  <SmartSelect className="form-control" value={form.sbu || ''} onChange={e => setF('sbu', e.target.value)}>
                     <option value="">Select SBU</option>
                     {sbus.map(s => <option key={s.sbu_name} value={s.sbu_name}>{s.sbu_name}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
                 <div className="form-group">
                   <label className="form-label">Location</label>
@@ -507,7 +508,7 @@ function UserModal({ mode, form, setForm, onClose, onSave, onBulkUpload, sbus = 
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">Broad Function</label>
-                  <select 
+                  <SmartSelect 
                     className="form-control" 
                     value={form.b_func_id || ''} 
                     onChange={e => {
@@ -518,7 +519,7 @@ function UserModal({ mode, form, setForm, onClose, onSave, onBulkUpload, sbus = 
                   >
                     <option value="">Select Broad Function</option>
                     {functions.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
                 <div className="form-group" />
               </div>
@@ -583,16 +584,16 @@ function UserModal({ mode, form, setForm, onClose, onSave, onBulkUpload, sbus = 
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">Role / User Type <span style={{ color: 'var(--coral)' }}>*</span></label>
-                  <select className="form-control" value={form.user_type || 'user'} onChange={e => setF('user_type', e.target.value)}>
+                  <SmartSelect className="form-control" value={form.user_type || 'user'} onChange={e => setF('user_type', e.target.value)}>
                     {ROLE_OPTIONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
                 <div className="form-group">
                   <label className="form-label">Status</label>
-                  <select className="form-control" value={form.status || 'Active'} onChange={e => setF('status', e.target.value)}>
+                  <SmartSelect className="form-control" value={form.status || 'Active'} onChange={e => setF('status', e.target.value)}>
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
-                  </select>
+                  </SmartSelect>
                 </div>
               </div>
 
@@ -620,10 +621,10 @@ function UserModal({ mode, form, setForm, onClose, onSave, onBulkUpload, sbus = 
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">Default Workflow Strategy</label>
-                  <select className="form-control" value={form.default_flow_id || ''} onChange={e => setF('default_flow_id', e.target.value)}>
+                  <SmartSelect className="form-control" value={form.default_flow_id || ''} onChange={e => setF('default_flow_id', e.target.value)}>
                     <option value="">Attribute-based (Auto)</option>
                     {flows.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                  </select>
+                  </SmartSelect>
                   <div style={{ fontSize: 11, color: 'var(--text-faint)', marginTop: 4 }}>Forced strategy regardless of amount/type</div>
                 </div>
                 <div className="form-group" />
@@ -1260,20 +1261,20 @@ export default function SuperAdmin() {
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>Strategy:</span>
-                  <select
+                  <SmartSelect
                     className="form-control"
                     style={{ width: 180, height: 32, padding: '4px 8px', fontSize: 13, fontWeight: 600, color: 'var(--primary)' }}
                     value={selectedFlow?.id || ''}
                     onChange={e => setSelectedFlow(flows.find(f => f.id === +e.target.value))}
                   >
                     {flows.map(f => <option key={f.id} value={f.id}>{f.name} {f.is_default ? '(Default)' : ''}</option>)}
-                  </select>
+                  </SmartSelect>
                   <button className="btn btn-ghost btn-icon btn-sm" onClick={() => setFlowModal(selectedFlow)} title="Edit strategy settings">⚙</button>
                   <button className="btn btn-ghost btn-icon btn-sm" onClick={() => setFlowModal({})} title="Create new strategy">+</button>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>Dept:</span>
-                  <select
+                  <SmartSelect
                     className="form-control"
                     style={{ width: 180, height: 32, padding: '4px 8px', fontSize: 13 }}
                     value={selectedDept}
@@ -1281,7 +1282,7 @@ export default function SuperAdmin() {
                   >
                     <option value="All">Global (All Depts)</option>
                     {sbus.map(s => <option key={s.sbu_name} value={s.sbu_name}>{s.sbu_name}</option>)}
-                  </select>
+                  </SmartSelect>
                 </div>
               </div>
             </div>
@@ -1583,7 +1584,7 @@ export default function SuperAdmin() {
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <select
+              <SmartSelect
                 className="form-control"
                 value={ownerFilter}
                 onChange={e => setOwnerFilter(e.target.value)}
@@ -1592,7 +1593,7 @@ export default function SuperAdmin() {
                 <option value="">All Status</option>
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
-              </select>
+              </SmartSelect>
               <button className="btn btn-primary" onClick={() => openOwnerModal(null)}>+ Assign Owner</button>
             </div>
           </div>
@@ -1787,31 +1788,31 @@ export default function SuperAdmin() {
                   <div className="form-row">
                     <div className="form-group">
                       <label className="form-label">SBU Scope</label>
-                      <select className="form-control" value={ownerForm.sbu_id || 'All'} onChange={e => setOwnerForm(f => ({ ...f, sbu_id: e.target.value }))}>
+                      <SmartSelect className="form-control" value={ownerForm.sbu_id || 'All'} onChange={e => setOwnerForm(f => ({ ...f, sbu_id: e.target.value }))}>
                         <option value="All">Global (All SBUs)</option>
                         {sbus.map(s => <option key={s.sbu_name} value={s.sbu_name}>{s.sbu_name}</option>)}
-                      </select>
+                      </SmartSelect>
                     </div>
                     <div className="form-group">
                       <label className="form-label">Function Scope</label>
-                      <select className="form-control" value={ownerForm.bfun_id || 'All'} onChange={e => setOwnerForm(f => ({ ...f, bfun_id: e.target.value }))}>
+                      <SmartSelect className="form-control" value={ownerForm.bfun_id || 'All'} onChange={e => setOwnerForm(f => ({ ...f, bfun_id: e.target.value }))}>
                         <option value="All">All Functions</option>
                         {broadFunctions.map(bf => <option key={bf.id} value={bf.id}>{bf.name}</option>)}
-                      </select>
+                      </SmartSelect>
                     </div>
                   </div>
 
                   {ownerModal === 'edit' && (
                     <div className="form-group">
                       <label className="form-label">Status</label>
-                      <select
+                      <SmartSelect
                         className="form-control"
                         value={ownerForm.budget_owner || 'Active'}
                         onChange={e => setOwnerForm(f => ({ ...f, budget_owner: e.target.value }))}
                       >
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
-                      </select>
+                      </SmartSelect>
                     </div>
                   )}
                 </div>

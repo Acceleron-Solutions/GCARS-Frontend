@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
@@ -280,7 +281,7 @@ export default function BudgetMapping() {
             onChange={e => { setSearch(e.target.value); setPage(1); setAssetPage(1); }} 
           />
         </div>
-        <select 
+        <SmartSelect 
            className="form-control" 
            style={{ width: '200px' }}
            value={filterGroup} 
@@ -288,7 +289,7 @@ export default function BudgetMapping() {
         >
           <option value="All">All Categories</option>
           {assetGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-        </select>
+        </SmartSelect>
         <div style={{ flex: 1 }} />
         <div className="badge badge-muted">
            {activeTab === 'mappings' ? `${filteredMappings.length} rules active` : `${assetTypes.length} assets registered`}
@@ -366,7 +367,7 @@ export default function BudgetMapping() {
                                 </div>
                                 <div style={{ flex: 1 }}>
                                   {editingRow === (rule.unique_id || rule.id) ? (
-                                    <select 
+                                    <SmartSelect 
                                       className="form-control"
                                       style={{ height: '36px', padding: '0 8px', fontSize: '13px' }}
                                       autoFocus
@@ -377,7 +378,7 @@ export default function BudgetMapping() {
                                       {owners.map(o => (
                                         <option key={o.id} value={o.id}>{o.head}{o.emp_name ? ` (${o.emp_name})` : ''}</option>
                                       ))}
-                                    </select>
+                                    </SmartSelect>
                                   ) : (
                                     <div style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-primary)' }}>{rule.owner_name || 'Unassigned'}</div>
                                   )}
@@ -481,17 +482,17 @@ export default function BudgetMapping() {
               </div>
               <div className="form-group">
                 <label className="form-label">Category Group</label>
-                <select className="form-control" value={form.group_id || ''} onChange={e => setForm({ ...form, group_id: +e.target.value })}>
+                <SmartSelect className="form-control" value={form.group_id || ''} onChange={e => setForm({ ...form, group_id: +e.target.value })}>
                   <option value="">Choose Asset Group...</option>
                   {assetGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-                </select>
+                </SmartSelect>
               </div>
               <div className="form-group">
                 <label className="form-label">Status</label>
-                <select className="form-control" value={form.status || 'Active'} onChange={e => setForm({...form, status: e.target.value})}>
+                <SmartSelect className="form-control" value={form.status || 'Active'} onChange={e => setForm({...form, status: e.target.value})}>
                     <option value="Active">Active</option>
                     <option value="Inactive">Retired / Internal</option>
-                </select>
+                </SmartSelect>
               </div>
             </div>
             <div className="modal-footer" style={{ background: 'var(--bg-2)' }}>

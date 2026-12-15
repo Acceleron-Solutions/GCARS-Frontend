@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
@@ -81,12 +82,12 @@ export default function History() {
             />
           </div>
           <div style={{ width: '200px' }}>
-            <select style={{ height: '48px', borderRadius: '12px', border: '1px solid var(--border-2)', background: 'var(--bg-main)' }} className="form-control" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}>
+            <SmartSelect style={{ height: '48px', borderRadius: '12px', border: '1px solid var(--border-2)', background: 'var(--bg-main)' }} className="form-control" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}>
               <option value="">Resolution: All</option>
               <option value="Approved">Approved</option>
               <option value="Rejected">Rejected</option>
               <option value="Pending">In Progress</option>
-            </select>
+            </SmartSelect>
           </div>
           <button className="btn btn-ghost" style={{ height: '48px', borderRadius: '12px', padding: '0 20px' }} onClick={() => { setSearch(''); setStatus(''); setType(''); setPage(1); }}>
             Reset Filters

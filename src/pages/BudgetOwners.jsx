@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import api from '../api/client';
 import { toast } from 'react-hot-toast';
@@ -48,9 +49,9 @@ const LegacyDataTable = ({ title, data, onEdit, entriesOptions = [10, 25, 50] })
       <div className="legacy-table-controls">
         <div className="legacy-entries">
           Show{' '}
-          <select value={entries} onChange={e => { setEntries(+e.target.value); setPage(1); }}>
+          <SmartSelect value={entries} onChange={e => { setEntries(+e.target.value); setPage(1); }}>
             {entriesOptions.map(n => <option key={n} value={n}>{n}</option>)}
-          </select>{' '}
+          </SmartSelect>{' '}
           entries
         </div>
         <div className="legacy-search">

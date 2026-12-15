@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
@@ -331,19 +332,19 @@ export default function Reports() {
         <div className="card" style={{ marginBottom: '20px', padding: '16px', display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div className="form-group" style={{ margin: 0, minWidth: '120px' }}>
             <label className="form-label" style={{ fontSize: '11px' }}>Year</label>
-            <select className="form-control" value={filters.year} onChange={f('year')}>
+            <SmartSelect className="form-control" value={filters.year} onChange={f('year')}>
               {tab !== 'ytd' && <option value="all">All Years</option>}
               {years.map(y => <option key={y} value={String(y)}>{y}</option>)}
-            </select>
+            </SmartSelect>
           </div>
 
           {(tab === 'all_capex' || tab === 'budget_actual' || tab === 'budget_report' || tab === 'asset_wise') && (
             <div className="form-group" style={{ margin: 0, minWidth: '130px' }}>
               <label className="form-label" style={{ fontSize: '11px' }}>Asset Group</label>
-              <select className="form-control" value={filters.asset_group} onChange={f('asset_group')}>
+              <SmartSelect className="form-control" value={filters.asset_group} onChange={f('asset_group')}>
                 <option value="">All Groups</option>
                 {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
-              </select>
+              </SmartSelect>
             </div>
           )}
 
@@ -351,21 +352,21 @@ export default function Reports() {
             <>
               <div className="form-group" style={{ margin: 0, minWidth: '130px' }}>
                 <label className="form-label" style={{ fontSize: '11px' }}>Request Type</label>
-                <select className="form-control" value={filters.request_type} onChange={f('request_type')}>
+                <SmartSelect className="form-control" value={filters.request_type} onChange={f('request_type')}>
                   <option value="">All Types</option>
                   <option value="CAPEX">CAPEX</option>
                   <option value="OPEX">OPEX</option>
                   <option value="BULK">BULK</option>
-                </select>
+                </SmartSelect>
               </div>
               <div className="form-group" style={{ margin: 0, minWidth: '130px' }}>
                 <label className="form-label" style={{ fontSize: '11px' }}>Status</label>
-                <select className="form-control" value={filters.status} onChange={f('status')}>
+                <SmartSelect className="form-control" value={filters.status} onChange={f('status')}>
                   <option value="">All Status</option>
                   <option value="Approved">Approved</option>
                   <option value="Pending">Pending</option>
                   <option value="Rejected">Rejected</option>
-                </select>
+                </SmartSelect>
               </div>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontSize: '11px' }}>From Date</label>
@@ -381,10 +382,10 @@ export default function Reports() {
           {(tab === 'budget_actual' || tab === 'budget_report') && (
             <div className="form-group" style={{ margin: 0, minWidth: '150px' }}>
               <label className="form-label" style={{ fontSize: '11px' }}>Budget Type</label>
-              <select className="form-control" value={filters.budget_type} onChange={f('budget_type')}>
+              <SmartSelect className="form-control" value={filters.budget_type} onChange={f('budget_type')}>
                 <option value="">All Budget Types</option>
                 {budgetTypes.map(bt => <option key={bt.id} value={bt.id}>{bt.budget_type}</option>)}
-              </select>
+              </SmartSelect>
             </div>
           )}
 

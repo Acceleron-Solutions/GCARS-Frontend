@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect } from 'react';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import api from '../api/client';
@@ -126,9 +127,9 @@ export default function Dashboard() {
             Welcome back, <strong>{user?.name || user?.username}</strong> — {new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </p>
         </div>
-        <select className="form-control" value={year || activeYear} onChange={e => setYear(Number(e.target.value))} style={{ width: '110px' }}>
+        <SmartSelect className="form-control" value={year || activeYear} onChange={e => setYear(Number(e.target.value))} style={{ width: '110px' }}>
           {yearOptions.map(y => <option key={y} value={y}>{y}</option>)}
-        </select>
+        </SmartSelect>
       </div>
 
       {/* Stats */}

@@ -1,3 +1,4 @@
+import SmartSelect from '../components/common/SmartSelect';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api/client';
@@ -361,7 +362,7 @@ export default function RequestDetail() {
                     <div style={{ fontWeight: 600, fontSize: '14px', marginTop: '4px' }}>{request.asset_type_display || '—'}</div>
                   ) : (
                     <div style={{ marginTop: '6px', display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-                      <select 
+                      <SmartSelect 
                         className="form-control" 
                         style={{ fontSize: '12px', height: '32px', padding: '2px 8px', flex: 1, minWidth: '160px' }}
                         value={selectedAssetType} 
@@ -372,7 +373,7 @@ export default function RequestDetail() {
                             {at.asset_name} ({at.group_name || (at.asset_group === 1 ? 'IT' : 'Non IT')})
                           </option>
                         ))}
-                      </select>
+                      </SmartSelect>
                       <button 
                         className="btn btn-primary btn-sm" 
                         style={{ height: '32px', padding: '0 10px', fontSize: '12px' }} 
@@ -743,7 +744,7 @@ export default function RequestDetail() {
                   <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: 'var(--text-faint)' }}>
                       As the final step, Finance may adjust or correct the asset classification for SAP mapping.
                   </p>
-                  <select 
+                  <SmartSelect 
                     className="form-control" 
                     value={selectedAssetType} 
                     onChange={(e) => setSelectedAssetType(e.target.value)}
@@ -755,7 +756,7 @@ export default function RequestDetail() {
                         {at.asset_name} ({at.group_name || (at.asset_group === 1 ? 'IT' : 'Non IT')})
                       </option>
                     ))}
-                  </select>
+                  </SmartSelect>
 
                   {budgetTypes.length > 0 && (
                     <>
@@ -763,7 +764,7 @@ export default function RequestDetail() {
                       <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: 'var(--text-faint)' }}>
                           As the final step, Finance may change the budget bucket if the initial allocation was incorrect.
                       </p>
-                      <select 
+                      <SmartSelect 
                         className="form-control" 
                         value={newAllocation} 
                         onChange={(e) => setNewAllocation(e.target.value)}
@@ -773,7 +774,7 @@ export default function RequestDetail() {
                         {budgetTypes.map(bt => (
                           <option key={bt.id} value={bt.id}>{bt.budget_type}</option>
                         ))}
-                      </select>
+                      </SmartSelect>
                     </>
                   )}
 
