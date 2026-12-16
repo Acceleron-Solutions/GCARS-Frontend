@@ -9,6 +9,7 @@ import Pagination from '../components/common/Pagination';
 const ROLE_OPTIONS = [
   { value: 'user',         label: 'Employee / User' },
   { value: 'supervisor',   label: 'Supervisor' },
+  { value: 'it_reviewer',  label: 'IT Reviewer' },
   { value: 'it_admin',     label: 'IT Head / IT Admin' },
   { value: 'budget_owner', label: 'Budget Owner' },
   { value: 'accountant',   label: 'Accountant' },
@@ -25,6 +26,7 @@ const APPLIES_OPTIONS = ['BOTH', 'CAPEX', 'OPEX', 'IT_ASSETS', 'BULK'];
 
 const STEP_COLORS = {
   supervisor:   { badge: 'badge-teal',   dot: '#14B8A6' },
+  it_reviewer:  { badge: 'badge-info',   dot: '#06B6D4' },
   it_admin:     { badge: 'badge-purple', dot: '#A855F7' },
   budget_owner: { badge: 'badge-amber',  dot: '#F59E0B' },
   accountant:   { badge: 'badge-info',   dot: '#818CF8' },
@@ -297,7 +299,7 @@ function UserRow({ u, onEdit, onDeactivate }) {
   const typeColor = {
     superadmin: 'badge-amber', admin: 'badge-info', supervisor: 'badge-teal',
     budget_owner: 'badge-warning', accountant: 'badge-purple', cfo: 'badge-warning',
-    cmd: 'badge-danger', finance: 'badge-success', it_admin: 'badge-purple', user: 'badge-muted',
+    cmd: 'badge-danger', finance: 'badge-success', it_reviewer: 'badge-info', it_admin: 'badge-purple', user: 'badge-muted',
   };
   
   const hasBulk = (u.permissions_list || '').includes('raise_bulk_request');

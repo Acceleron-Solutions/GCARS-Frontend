@@ -225,33 +225,33 @@ export default function NewLocationRequest() {
           <h3 style={{ marginTop: 0, marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--primary)' }}>
             <Building2 size={18} /> Target Location Scope (Routes Budget &amp; Approval Matrix)
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-            <div className="form-group">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px 20px' }}>
+            <div className="form-group" style={{ minWidth: 0 }}>
               <label className="form-label">Target SBU *</label>
               <SmartSelect className="form-control" required value={form.loc_sbu} onChange={e => setForm({ ...form, loc_sbu: e.target.value, budget_allocation_id: '' })}>
                 <option value="">— Select SBU —</option>
                 {sbus.map(s => <option key={s.id} value={s.id}>{s.sbu_name}</option>)}
               </SmartSelect>
             </div>
-            <div className="form-group">
+            <div className="form-group" style={{ minWidth: 0 }}>
               <label className="form-label">Broad Function *</label>
               <SmartSelect className="form-control" required value={form.lcc_bfn} onChange={e => setForm({ ...form, lcc_bfn: e.target.value, budget_allocation_id: '' })}>
                 <option value="">— Select Broad Function —</option>
                 {bfuns.map(b => <option key={b.id} value={b.id}>{b.b_func}</option>)}
               </SmartSelect>
             </div>
-            <div className="form-group">
+            <div className="form-group" style={{ minWidth: 0 }}>
               <label className="form-label">Target Location *</label>
               <SmartSelect className="form-control" required value={form.loc_id} onChange={e => handleLocationChange(e.target.value)}>
                 <option value="">— Select Location —</option>
                 {locations.map(l => <option key={l.id} value={l.id}>{l.location} {l.loc_code ? `(${l.loc_code})` : ''}</option>)}
               </SmartSelect>
             </div>
-            <div className="form-group">
+            <div className="form-group" style={{ minWidth: 0 }}>
               <label className="form-label">Plant</label>
               <input className="form-control" value={form.loc_plant} onChange={e => setForm({ ...form, loc_plant: e.target.value })} placeholder="Auto-filled from location" />
             </div>
-            <div className="form-group">
+            <div className="form-group" style={{ minWidth: 0 }}>
               <label className="form-label">Cost Centre *</label>
               <input className="form-control" required value={form.costcentre} onChange={e => setForm({ ...form, costcentre: e.target.value })} placeholder="e.g. 10010600" />
             </div>

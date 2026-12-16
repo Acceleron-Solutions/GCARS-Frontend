@@ -317,11 +317,19 @@ export default function RequestDetail() {
                  <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(59,130,246,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3b82f6' }}><MapPin size={18} /></div>
                  <h3 style={{ margin: 0, fontSize: '16px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3b82f6' }}>Location Request Target Scope</h3>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '18px' }}>
-                <InfoRow label="Target SBU" value={request.loc_sbu_name || request.loc_sbu} accent />
-                <InfoRow label="Broad Function" value={request.loc_bfun_name || request.lcc_bfn} accent />
-                <InfoRow label="Target Location" value={request.loc_location_name || request.loc_location} accent />
-                <InfoRow label="Plant" value={request.loc_plant} />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '18px 24px' }}>
+                <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <InfoRow label="Target SBU" value={request.loc_sbu_name || request.loc_sbu} accent />
+                </div>
+                <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <InfoRow label="Broad Function" value={request.loc_bfun_name || request.lcc_bfn} accent />
+                </div>
+                <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <InfoRow label="Target Location" value={request.loc_location_name || request.loc_location} accent />
+                </div>
+                <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <InfoRow label="Plant" value={request.loc_plant} />
+                </div>
               </div>
             </div>
           )}

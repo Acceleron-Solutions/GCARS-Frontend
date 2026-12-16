@@ -78,8 +78,8 @@ export default function SmartSelect({
     container: (base) => ({
       ...base,
       width: style?.width || '100%',
-      minWidth: style?.minWidth || (style?.width ? undefined : '140px'),
-      maxWidth: style?.maxWidth,
+      minWidth: style?.minWidth ?? 0,
+      maxWidth: style?.maxWidth || '100%',
       flex: style?.flex,
     }),
     control: (base, state) => ({
@@ -104,6 +104,10 @@ export default function SmartSelect({
       ...base,
       color: 'var(--text-primary, var(--text-main, #1e293b))',
       fontWeight: style?.fontWeight || 500,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      maxWidth: '100%',
     }),
     placeholder: (base) => ({
       ...base,
@@ -181,8 +185,8 @@ export default function SmartSelect({
         position: 'relative',
         display: style?.width ? 'inline-block' : 'block',
         width: style?.width || '100%',
-        minWidth: style?.minWidth,
-        maxWidth: style?.maxWidth,
+        minWidth: style?.minWidth ?? 0,
+        maxWidth: style?.maxWidth || '100%',
         flex: style?.flex,
         margin: style?.margin,
         marginTop: style?.marginTop,
