@@ -190,11 +190,10 @@ export function AuthProvider({ children }) {
     Boolean(user?.is_location_user) ||
     user?.roles?.some(r => ['request_location', 'loc_user', 'location_user'].includes(String(r).toLowerCase()));
 
-  /** @returns {boolean} True ONLY if the user is Finance Head (NOT Admin/SuperAdmin/Budget Owner) */
+  /** @returns {boolean} True ONLY if the user is Finance Head (finance_admin only) */
   const isFinanceHead = () =>
-    Boolean(user?.is_finance_head) ||
-    ['finance', 'finance_head', 'finance_admin'].includes(String(user?.user_type || '').toLowerCase()) ||
-    user?.roles?.some(r => ['finance', 'finance_head', 'finance_admin'].includes(String(r).toLowerCase()));
+    String(user?.user_type || '').toLowerCase() === 'finance_admin' ||
+    user?.roles?.some(r => String(r).toLowerCase() === 'finance_admin');
 
   // ── Provide context to the component tree ────────────────
   return (
