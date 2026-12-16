@@ -86,11 +86,13 @@ export default function NewLocationRequest() {
 
   // Fetch matching budget allocations for the selected Location Request scope
   useEffect(() => {
-    if (!form.loc_sbu && !form.lcc_bfn && !form.loc_id) {
+    const isOpex = form.request_type === 'OPEX' || Number(form.budget_type) === 3;
+    if (isOpex || Number(form.budget_type) === 2 || (!form.loc_sbu && !form.lcc_bfn && !form.loc_id)) {
       setAllocations([]);
+      setForm(prev => (prev.budget_allocation_id ? { ...prev, budget_allocation_id: '' } : prev));
       return;
     }
-    const params = { year: new Date().getFullYear() };
+    const params = {};
     if (form.loc_sbu) params.loc_sbu = form.loc_sbu;
     if (form.lcc_bfn) params.loc_bfn = form.lcc_bfn;
     if (form.loc_id) params.loc_id = form.loc_id;
@@ -102,13 +104,18 @@ export default function NewLocationRequest() {
         if (r.data.success) {
           const list = r.data.data || [];
           setAllocations(list);
-          if (list.length > 0 && !form.budget_allocation_id) {
-            setForm(prev => ({ ...prev, budget_allocation_id: String(list[0].id) }));
+          if (list.length > 0) {
+            const exactType = form.asset_type ? list.find(a => String(a.asset_type) === String(form.asset_type)) : null;
+            const globalPool = list.find(a => !a.asset_type);
+            const chosen = exactType || globalPool || (!form.asset_type ? list[0] : null);
+            setForm(prev => ({ ...prev, budget_allocation_id: chosen ? String(chosen.id) : '' }));
+          } else {
+            setForm(prev => ({ ...prev, budget_allocation_id: '' }));
           }
         }
       })
       .catch(() => {});
-  }, [form.loc_sbu, form.lcc_bfn, form.loc_id, form.asset_type, form.budget_type]);
+  }, [form.loc_sbu, form.lcc_bfn, form.loc_id, form.asset_type, form.budget_type, form.request_type]);
 
   const handleLocationChange = (locId) => {
     const locObj = locations.find(l => String(l.id) === String(locId));
@@ -131,7 +138,9 @@ export default function NewLocationRequest() {
 
   const selectedAlloc = allocations.find(a => String(a.id) === String(form.budget_allocation_id));
   const availBalance = selectedAlloc
-    ? Number(selectedAlloc.budgeted_amount || 0) - Number(selectedAlloc.committed_amount || 0) - Number(selectedAlloc.budget_amount_consumed || 0)
+    ? (selectedAlloc.available_amount !== undefined && selectedAlloc.available_amount !== null
+        ? Number(selectedAlloc.available_amount)
+        : Number(selectedAlloc.budgeted_amount || 0) - Number(selectedAlloc.committed_amount || 0) - Number(selectedAlloc.budget_amount_consumed || 0))
     : null;
 
   const handleSubmit = async (e) => {
@@ -160,6 +169,10 @@ export default function NewLocationRequest() {
       });
       if (data.success) {
         toast.success(`Location Request ${data.capex_no} submitted!`);
+        setForm(INITIAL_FORM);
+        setFiles([]);
+        setAssetTypes([]);
+        setAllocations([]);
         navigate(`/requests/${data.id}`);
       } else {
         toast.error(data.message || 'Submission failed');

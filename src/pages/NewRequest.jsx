@@ -1,5 +1,5 @@
 import SmartSelect from '../components/common/SmartSelect';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import toast from 'react-hot-toast';
@@ -37,6 +37,7 @@ export default function NewRequest() {
   const [budgetStatus, setBudgetStatus] = useState({ checked: false, isOver: false, available: 0, message: '' });
   const [attachments, setAttachments] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const skipDraftSaveRef = useRef(false);
 
   const [form, setForm] = useState({
     request_type: 'CAPEX',
@@ -77,7 +78,7 @@ export default function NewRequest() {
 
   // Save Draft
   useEffect(() => {
-    if (isLoaded) {
+    if (isLoaded && !skipDraftSaveRef.current) {
       localStorage.setItem('capex_draft_single', JSON.stringify({ form, items, multiAsset }));
     }
   }, [form, items, multiAsset, isLoaded]);
@@ -144,16 +145,20 @@ export default function NewRequest() {
         return;
       }
 
-      api.get(`/masters/allocations?year=${new Date().getFullYear()}&budget_type=${form.budget_type}`).then(res => {
+      const qs = new URLSearchParams({ budget_type: form.budget_type });
+      if (form.asset_type) qs.append('asset_type', form.asset_type);
+
+      api.get(`/masters/allocations?${qs.toString()}`).then(res => {
         const list = res.data.data || [];
         setAllocations(list);
         if (list.length > 0) {
           const exactType = form.asset_type ? list.find(a => String(a.asset_type) === String(form.asset_type)) : null;
-          const groupMatch = form.asset_group ? list.find(a => String(a.asset_group) === String(form.asset_group) && (!a.asset_type || String(a.asset_type) === String(form.asset_type))) : null;
-          const chosen = exactType || groupMatch || list[0];
-          setForm(f => ({ ...f, budget_allocation_id: chosen.id }));
+          const globalPool = list.find(a => !a.asset_type);
+          const chosen = exactType || globalPool || (!form.asset_type ? list[0] : null);
+          setForm(f => ({ ...f, budget_allocation_id: chosen ? chosen.id : '' }));
         } else {
           setForm(f => ({ ...f, budget_allocation_id: '' }));
+          setBudgetStatus({ checked: false, isOver: false, available: 0, message: '' });
         }
       });
     }
@@ -228,7 +233,33 @@ export default function NewRequest() {
 
       if (data.success) {
         toast.success(`Request ${data.capex_no} created successfully!`);
+        skipDraftSaveRef.current = true;
         localStorage.removeItem('capex_draft_single');
+        setForm({
+          request_type: 'CAPEX',
+          asset_group: '',
+          asset_type: '',
+          budget_allocation_id: '',
+          expected_date: '',
+          procurement: 'new',
+          asset_name: '',
+          asset_description: '',
+          asset_justification: '',
+          asset_quantity: 1,
+          amount_ext_gst: '',
+          budget_type: '',
+          costcentre: employee?.costcentre || '',
+          vender_name1: '', sap_vender_code1: '',
+          vender_name2: '', sap_vender_code2: '',
+          vender_name3: '', sap_vender_code3: '',
+          vender_name4: '', sap_vender_code4: '',
+          manufacturer: '',
+        });
+        setItems([{ ...EMPTY_ITEM }]);
+        setMultiAsset(false);
+        setAttachments([]);
+        setAllocations([]);
+        setBudgetStatus({ checked: false, isOver: false, available: 0, message: '' });
         navigate('/requests');
       }
     } catch (err) {
