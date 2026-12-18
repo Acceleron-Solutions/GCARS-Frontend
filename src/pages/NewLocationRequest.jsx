@@ -306,9 +306,9 @@ export default function NewLocationRequest() {
             </div>
             <div className="form-group">
               <label className="form-label">Asset Type *</label>
-              <SmartSelect className="form-control" required value={form.asset_type} onChange={e => setForm({ ...form, asset_type: e.target.value })}>
+              <SmartSelect className="form-control" required value={form.asset_type} onChange={e => setForm({ ...form, asset_type: e.target.value })} disabled={!form.asset_group}>
                 <option value="">— Select Asset Type —</option>
-                {assetTypes.map(at => <option key={at.id} value={at.id}>{at.asset_name}</option>)}
+                {assetTypes.filter(at => String(at.asset_group) === String(form.asset_group)).map(at => <option key={at.id} value={at.id}>{at.asset_name}</option>)}
               </SmartSelect>
             </div>
             {form.request_type !== 'OPEX' && Number(form.budget_type) !== 3 && (

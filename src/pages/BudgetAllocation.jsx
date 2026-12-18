@@ -1260,7 +1260,12 @@ export default function BudgetAllocation() {
                       onChange={e => {
                         const val = e.target.value;
                         const found = assetTypes.find(t => String(t.id) === String(val));
-                        setForm({ ...form, asset_type: val, procurement: found?.procurement_indicator || '' });
+                        setForm({
+                          ...form,
+                          asset_type: val,
+                          asset_group: found?.asset_group ? String(found.asset_group) : form.asset_group,
+                          procurement: found?.procurement_indicator || ''
+                        });
                       }}
                       disabled={modal.mode === 'edit'}
                     >

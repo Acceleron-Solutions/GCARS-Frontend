@@ -54,6 +54,7 @@ export default function Reports() {
 
   // Master dropdowns
   const [assetGroups, setAssetGroups] = useState([]);
+  const [assetTypes, setAssetTypes] = useState([]);
   const [budgetTypes, setBudgetTypes] = useState([]);
 
   // Data per report tab
@@ -69,6 +70,7 @@ export default function Reports() {
     status: '',
     request_type: '',
     asset_group: '',
+    asset_type: '',
     budget_type: '',
     from_date: '',
     to_date: '',
@@ -82,9 +84,11 @@ export default function Reports() {
   useEffect(() => {
     Promise.all([
       api.get('/masters/asset-groups'),
+      api.get('/masters/asset-types'),
       api.get('/masters/budget-types')
-    ]).then(([ag, bt]) => {
+    ]).then(([ag, at, bt]) => {
       if (ag.data.success) setAssetGroups(ag.data.data || []);
+      if (at.data.success) setAssetTypes(at.data.data || []);
       if (bt.data.success) setBudgetTypes(bt.data.data || []);
     }).catch(() => {});
   }, []);
@@ -98,6 +102,7 @@ export default function Reports() {
           status: filters.status,
           request_type: filters.request_type,
           asset_group: filters.asset_group,
+          asset_type: filters.asset_type,
           from_date: filters.from_date,
           to_date: filters.to_date,
           sbu: filters.sbu,
@@ -149,6 +154,7 @@ export default function Reports() {
       status: '',
       request_type: '',
       asset_group: '',
+      asset_type: '',
       budget_type: '',
       from_date: '',
       to_date: '',
@@ -341,7 +347,11 @@ export default function Reports() {
           {(tab === 'all_capex' || tab === 'budget_actual' || tab === 'budget_report' || tab === 'asset_wise') && (
             <div className="form-group" style={{ margin: 0, minWidth: '130px' }}>
               <label className="form-label" style={{ fontSize: '11px' }}>Asset Group</label>
-              <SmartSelect className="form-control" value={filters.asset_group} onChange={f('asset_group')}>
+              <SmartSelect
+                className="form-control"
+                value={filters.asset_group}
+                onChange={e => setFilters(prev => ({ ...prev, asset_group: e.target.value, asset_type: '' }))}
+              >
                 <option value="">All Groups</option>
                 {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
               </SmartSelect>
@@ -350,6 +360,19 @@ export default function Reports() {
 
           {tab === 'all_capex' && (
             <>
+              <div className="form-group" style={{ margin: 0, minWidth: '170px' }}>
+                <label className="form-label" style={{ fontSize: '11px' }}>Asset Type</label>
+                <SmartSelect
+                  className="form-control"
+                  value={filters.asset_type}
+                  onChange={f('asset_type')}
+                >
+                  <option value="">All Asset Types</option>
+                  {assetTypes
+                    .filter(at => !filters.asset_group || String(at.asset_group) === String(filters.asset_group))
+                    .map(at => <option key={at.id} value={at.id}>{at.asset_name}</option>)}
+                </SmartSelect>
+              </div>
               <div className="form-group" style={{ margin: 0, minWidth: '130px' }}>
                 <label className="form-label" style={{ fontSize: '11px' }}>Request Type</label>
                 <SmartSelect className="form-control" value={filters.request_type} onChange={f('request_type')}>
