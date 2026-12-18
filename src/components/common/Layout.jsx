@@ -33,7 +33,6 @@ const NAV_ITEMS = [
   { to: '/requests',     label: 'Requests',    icon: <FileText size={18} />, end: true  },
   { to: '/approvals',    label: 'Approvals',   icon: <CheckCircle2 size={18} />, end: false },
   { to: '/requests/new', label: 'New Request', icon: <PlusCircle size={18} />, end: false },
-  { to: '/history',      label: 'History',     icon: <HistoryIcon size={18} />, end: false },
   { to: '/reports',      label: 'Reports',     icon: <BarChart3 size={18} />, end: false },
 ];
 const ADMIN_ITEMS = [
@@ -43,12 +42,6 @@ const ADMIN_ITEMS = [
   { to: '/roles-permissions', label: 'Roles & Permissions', icon: <Key size={18} />, end: false },
   { to: '/budget-allocation', label: 'Budget Allocation', icon: <Wallet size={18} />, end: false },
   { to: '/quarterly-budgets', label: 'Quarterly Budgets', icon: <Wallet size={18} />, end: false },
-  { to: '/masters/it-users', label: 'Manage It User', icon: <Users size={18} />, end: false },
-  { to: '/masters/location-users', label: 'Manage Location User', icon: <Users size={18} />, end: false },
-  { to: '/masters/ps-users', label: 'Manage PS User', icon: <Users size={18} />, end: false },
-  { to: '/masters/it-reviewers', label: 'Manage IT Reviewer', icon: <Users size={18} />, end: false },
-  { to: '/masters/business-heads', label: 'Manage Business Head', icon: <Users size={18} />, end: false },
-  { to: '/masters/admin-users', label: 'Manage Admin User', icon: <Users size={18} />, end: false },
 ];
 const MASTER_SUB_ITEMS = [
   { to: '/masters/asset-groups', label: 'Asset Group List' },
@@ -58,6 +51,11 @@ const MASTER_SUB_ITEMS = [
   { to: '/masters/locations', label: 'Manage Location' },
   { to: '/masters/sbus', label: 'SBU List' },
   { to: '/masters/accountants', label: 'Accountant List' },
+  { to: '/masters/location-users', label: 'Manage Location User' },
+  { to: '/masters/it-users', label: 'Manage IT User' },
+  { to: '/masters/it-reviewers', label: 'Manage IT Reviewer' },
+  { to: '/masters/ps-users', label: 'Manage PS User' },
+  { to: '/masters/admin-users', label: 'Manage Admin User' },
 ];
 const PAGE_TITLES = {
   '/dashboard':    'Dashboard',
