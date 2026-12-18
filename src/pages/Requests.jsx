@@ -91,7 +91,11 @@ export default function Requests({ defaultView = '' }) {
 
   const canBulkApprove = selected.length > 0 && selected.every(id => {
     const r = rows.find(x => x.id === id);
-    return r && (String(r.active_approver_emp_no) === String(user?.emp_no) || r.active_approver === user?.user_type) && ['Pending','Initiated'].includes(r.status);
+    const rolesLower = [user?.user_type, ...(user?.roles || [])].filter(Boolean).map(x => String(x).toLowerCase());
+    if (rolesLower.includes('finance_admin') && !rolesLower.includes('finance')) rolesLower.push('finance');
+    if (rolesLower.includes('it_head') && !rolesLower.includes('it_admin')) rolesLower.push('it_admin');
+    const isFinAdminAtFin = rolesLower.includes('finance_admin') && String(r?.active_approver || '').toLowerCase() === 'finance';
+    return r && (isFinAdminAtFin || String(r.active_approver_emp_no) === String(user?.emp_no) || rolesLower.includes(String(r.active_approver || '').toLowerCase())) && ['Pending','Initiated'].includes(r.status);
   });
 
   return (

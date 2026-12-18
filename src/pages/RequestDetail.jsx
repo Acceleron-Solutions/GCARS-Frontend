@@ -68,6 +68,10 @@ export default function RequestDetail() {
   const [assetNo, setAssetNo] = useState('');
   const [assetTypes, setAssetTypes] = useState([]);
   const [selectedAssetType, setSelectedAssetType] = useState('');
+  const [financeCostCentre, setFinanceCostCentre] = useState('');
+  const [financeAssetCounter, setFinanceAssetCounter] = useState('I');
+  const [assetBudgetCheck, setAssetBudgetCheck] = useState(null);
+  const [checkingAssetBudget, setCheckingAssetBudget] = useState(false);
   const [isEditingAssetType, setIsEditingAssetType] = useState(false);
   const [savingAssetType, setSavingAssetType] = useState(false);
 
@@ -106,11 +110,35 @@ export default function RequestDetail() {
        if (request.asset_type) {
          setSelectedAssetType(request.asset_type.toString());
        }
+       setFinanceCostCentre(request.costcentre || '');
+       setFinanceAssetCounter(request.asset_counter === 'B' ? 'B' : 'I');
     }
   }, [actionModal, request]);
 
+  useEffect(() => {
+    if (request?.active_approver !== 'finance' || !selectedAssetType || Number(selectedAssetType) === Number(request?.asset_type)) {
+      setAssetBudgetCheck(null);
+      return;
+    }
+    setCheckingAssetBudget(true);
+    api.get(`/requests/${id}/check-asset-budget`, {
+      params: {
+        asset_type: selectedAssetType,
+        budget_type: newAllocation || request?.budget_type || ''
+      }
+    }).then(r => {
+      if (r.data?.success) setAssetBudgetCheck(r.data);
+    }).catch(() => {
+      setAssetBudgetCheck(null);
+    }).finally(() => setCheckingAssetBudget(false));
+  }, [id, selectedAssetType, newAllocation, request?.active_approver, request?.asset_type, request?.budget_type]);
+
   const handleSaveAssetType = async () => {
     if (!selectedAssetType) return;
+    if (assetBudgetCheck?.isOver) {
+      toast.error(`Insufficient remaining budget for selected Asset Type (Available: ₹${Number(assetBudgetCheck.available || 0).toLocaleString('en-IN')})`);
+      return;
+    }
     setSavingAssetType(true);
     try {
       const { data } = await api.patch(`/requests/${id}`, { asset_type: parseInt(selectedAssetType, 10) });
@@ -139,11 +167,16 @@ export default function RequestDetail() {
       if (action === 'approve' && request?.active_approver === 'finance') {
          if (newAllocation) payload.budget_type_id = parseInt(newAllocation, 10);
          if (selectedAssetType) payload.asset_type = parseInt(selectedAssetType, 10);
+         if (financeCostCentre !== undefined) payload.costcentre = financeCostCentre.trim();
+         if (financeAssetCounter) payload.asset_counter = financeAssetCounter;
       }
       const { data } = await api.post(`/requests/${id}/${action}`, payload);
       if (data.success) {
         toast.success(data.message);
         setActionModal(null);
+        setComment('');
+        setAssetNo('');
+        setForwardToLeadership(false);
         const res = await api.get(`/requests/${id}`);
         if (res.data.success) setRequest(res.data.data);
       }
@@ -206,10 +239,12 @@ export default function RequestDetail() {
   const isAdmin = ['admin', 'superadmin', 'super_admin'].includes(user?.user_type) || user?.roles?.some(r => ['admin', 'superadmin', 'super_admin'].includes(r));
   const userRolesLower = [user?.user_type, ...(user?.roles || [])].filter(Boolean).map(r => String(r).toLowerCase());
   if (userRolesLower.includes('it_head') && !userRolesLower.includes('it_admin')) userRolesLower.push('it_admin');
+  if (userRolesLower.includes('finance_admin') && !userRolesLower.includes('finance')) userRolesLower.push('finance');
   const hasAssignedApprover = request.active_approver_emp_no && String(request.active_approver_emp_no).trim() !== '';
-  const isAssignedApprover = hasAssignedApprover
+  const isFinanceAdminAtFinanceStep = userRolesLower.includes('finance_admin') && String(request.active_approver || '').toLowerCase() === 'finance';
+  const isAssignedApprover = isFinanceAdminAtFinanceStep || (hasAssignedApprover
     ? String(request.active_approver_emp_no) === String(user?.emp_no)
-    : userRolesLower.includes(String(request.active_approver || '').toLowerCase());
+    : userRolesLower.includes(String(request.active_approver || '').toLowerCase()));
   const canApprove = (isAdmin || isAssignedApprover) && ['Pending', 'Initiated', 'IN PROGRESS'].includes(request.status);
   const canDelete = request.status !== 'Approved' && (String(request.emp_no) === String(user?.emp_no) || isAdmin);
   const availBudget = request.available_budget_info;
@@ -397,6 +432,21 @@ export default function RequestDetail() {
                       >
                         <X size={14} />
                       </button>
+                      {checkingAssetBudget && (
+                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', width: '100%' }}>Checking remaining budget for selected asset...</div>
+                      )}
+                      {assetBudgetCheck && !checkingAssetBudget && (
+                        <div style={{
+                          width: '100%', padding: '8px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 600,
+                          background: assetBudgetCheck.isOver ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)',
+                          color: assetBudgetCheck.isOver ? '#ef4444' : '#10b981',
+                          border: `1px solid ${assetBudgetCheck.isOver ? 'rgba(239,68,68,0.3)' : 'rgba(16,185,129,0.3)'}`
+                        }}>
+                          {assetBudgetCheck.found
+                            ? `${assetBudgetCheck.allocation.entity_name} · Remaining Budget: ₹${Number(assetBudgetCheck.available).toLocaleString('en-IN')} (Required: ₹${Number(assetBudgetCheck.required).toLocaleString('en-IN')})`
+                            : 'No active budget allocation found for this Asset Type'}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -423,6 +473,21 @@ export default function RequestDetail() {
                   {request.asset_justification && (
                     <div style={{ gridColumn: 'span 2' }}>
                       <InfoRow label="Business Justification" value={request.asset_justification} />
+                      {checkingAssetBudget && (
+                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', width: '100%' }}>Checking remaining budget for selected asset...</div>
+                      )}
+                      {assetBudgetCheck && !checkingAssetBudget && (
+                        <div style={{
+                          width: '100%', padding: '8px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 600,
+                          background: assetBudgetCheck.isOver ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)',
+                          color: assetBudgetCheck.isOver ? '#ef4444' : '#10b981',
+                          border: `1px solid ${assetBudgetCheck.isOver ? 'rgba(239,68,68,0.3)' : 'rgba(16,185,129,0.3)'}`
+                        }}>
+                          {assetBudgetCheck.found
+                            ? `${assetBudgetCheck.allocation.entity_name} · Remaining Budget: ₹${Number(assetBudgetCheck.available).toLocaleString('en-IN')} (Required: ₹${Number(assetBudgetCheck.required).toLocaleString('en-IN')})`
+                            : 'No active budget allocation found for this Asset Type'}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -756,7 +821,7 @@ export default function RequestDetail() {
                     className="form-control" 
                     value={selectedAssetType} 
                     onChange={(e) => setSelectedAssetType(e.target.value)}
-                    style={{ marginBottom: '16px' }}
+                    style={{ marginBottom: '12px' }}
                   >
                     <option value="">Keep current ({request.asset_type_display || 'Current'})</option>
                     {assetTypes.map(at => (
@@ -765,6 +830,21 @@ export default function RequestDetail() {
                       </option>
                     ))}
                   </SmartSelect>
+
+                  {assetBudgetCheck && (
+                    <div style={{
+                      marginBottom: '16px', padding: '10px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 600,
+                      background: assetBudgetCheck.isOver ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)',
+                      color: assetBudgetCheck.isOver ? '#ef4444' : '#10b981',
+                      border: `1px solid ${assetBudgetCheck.isOver ? 'rgba(239,68,68,0.3)' : 'rgba(16,185,129,0.3)'}`
+                    }}>
+                      {checkingAssetBudget
+                        ? 'Checking remaining budget for selected asset...'
+                        : assetBudgetCheck.found
+                          ? `${assetBudgetCheck.allocation.entity_name} (${assetBudgetCheck.allocation.asset_type_name}) — Remaining Budget: ₹${Number(assetBudgetCheck.available).toLocaleString('en-IN')} | Required: ₹${Number(assetBudgetCheck.required).toLocaleString('en-IN')}${assetBudgetCheck.isOver ? ' (Insufficient!)' : ' ✓'}`
+                          : 'No active budget allocation found for this Asset Type'}
+                    </div>
+                  )}
 
                   {budgetTypes.length > 0 && (
                     <>
@@ -785,6 +865,29 @@ export default function RequestDetail() {
                       </SmartSelect>
                     </>
                   )}
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+                    <div>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>Cost Center</label>
+                      <input
+                        className="form-control"
+                        placeholder="e.g. 10010600"
+                        value={financeCostCentre}
+                        onChange={(e) => setFinanceCostCentre(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>Asset Creation Type</label>
+                      <SmartSelect
+                        className="form-control"
+                        value={financeAssetCounter}
+                        onChange={(e) => setFinanceAssetCounter(e.target.value)}
+                      >
+                        <option value="I">Individual Asset Creation (I)</option>
+                        <option value="B">Bulk Asset Creation (B)</option>
+                      </SmartSelect>
+                    </div>
+                  </div>
 
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>SAP Asset Number</label>
                   <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: 'var(--text-faint)' }}>
