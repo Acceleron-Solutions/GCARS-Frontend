@@ -90,6 +90,7 @@ export default function BudgetAllocation() {
   const [entitySearch, setEntitySearch] = useState('');
   const [entityModal, setEntityModal] = useState(null); // { mode: 'add' | 'edit', id?: number }
   const [entityForm, setEntityForm] = useState({ entity_name: '', sbu_id: '', b_fun_id: '', loc_id: '' });
+  const [entityConflictPopup, setEntityConflictPopup] = useState(null);
   const [modal, setModal] = useState(null); // { mode: 'add' | 'edit', id?: number }
   const [bulkModal, setBulkModal] = useState(false);
   const [uploadYear, setUploadYear] = useState(new Date().getFullYear());
@@ -112,9 +113,10 @@ export default function BudgetAllocation() {
   const [typeFilter, setTypeFilter] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [statusFilter, setStatusFilter] = useState('');
   const limit = 20;
 
-  useEffect(() => { setPage(1); }, [yearFilter, searchTerm, groupFilter, typeFilter]);
+  useEffect(() => { setPage(1); }, [yearFilter, searchTerm, groupFilter, typeFilter, statusFilter]);
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(searchTerm), 400);
     return () => clearTimeout(t);
@@ -188,6 +190,7 @@ export default function BudgetAllocation() {
         search: debouncedSearch.trim(),
         asset_group: groupFilter,
         budget_type: typeFilter,
+        ...(statusFilter ? { status: statusFilter } : {}),
         ...(selectedEntity?.id ? { budget_entity: selectedEntity.id } : {})
       }).toString();
       const { data } = await api.get(`/superadmin/allocations?${p}`);
@@ -200,7 +203,7 @@ export default function BudgetAllocation() {
     } finally {
       setLoading(false);
     }
-  }, [yearFilter, page, debouncedSearch, groupFilter, typeFilter, selectedEntity]);
+  }, [yearFilter, page, debouncedSearch, groupFilter, typeFilter, statusFilter, selectedEntity]);
 
   useEffect(() => {
     const loadMasters = async () => {
@@ -282,8 +285,50 @@ export default function BudgetAllocation() {
       }
       setEntityModal(null);
       fetchEntities(entitySearch);
+      fetchAllocations();
     } catch (err) {
+      const conflict = err.response?.data?.conflict;
+      const existing = err.response?.data?.existing;
+      if (err.response?.status === 409 && conflict && existing) {
+        const payload = {
+          ...entityForm,
+          entity_name: entityForm.entity_name || computeEntityName(entityForm.sbu_id, entityForm.b_fun_id, entityForm.loc_id) || 'ALL'
+        };
+        setEntityConflictPopup({ conflict, existing, payload });
+        return;
+      }
       toast.error(err.response?.data?.message || 'Failed to save Budget Entity');
+    }
+  };
+
+  const handleActivateExistingEntity = async () => {
+    if (!entityConflictPopup?.existing?.id) return;
+    try {
+      const { data } = await api.put(`/superadmin/budget-entities/${entityConflictPopup.existing.id}/toggle`);
+      toast.success(data.message || 'Budget entity activated!');
+      setEntityConflictPopup(null);
+      setEntityModal(null);
+      fetchEntities(entitySearch);
+      fetchAllocations();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to activate entity');
+    }
+  };
+
+  const handleForceCreateEntity = async () => {
+    if (!entityConflictPopup?.payload) return;
+    try {
+      const { data } = await api.post('/superadmin/budget-entities', {
+        ...entityConflictPopup.payload,
+        force_create: true,
+      });
+      toast.success(data.message || 'Budget entity added successfully!');
+      setEntityConflictPopup(null);
+      setEntityModal(null);
+      fetchEntities(entitySearch);
+      fetchAllocations();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to create Budget Entity');
     }
   };
 
@@ -959,6 +1004,20 @@ export default function BudgetAllocation() {
           </SmartSelect>
         </div>
 
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ fontWeight: 700, fontSize: '11px', color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</div>
+          <SmartSelect
+            style={{ width: '130px', fontWeight: 600 }}
+            className="form-control"
+            value={statusFilter}
+            onChange={e => setStatusFilter(e.target.value)}
+          >
+            <option value="">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </SmartSelect>
+        </div>
+
         <div className="search-wrap" style={{ maxWidth: '220px' }}>
           <input
             type="text"
@@ -1149,34 +1208,37 @@ export default function BudgetAllocation() {
                 </div>
               </div>
               {entityModal.mode === 'add' && (() => {
-                const exactMatch = entities.find(ent =>
+                const pool = entityList.length ? entityList : entities;
+                const exactMatch = pool.find(ent =>
                   Number(ent.sbu_id || 0) === Number(entityForm.sbu_id || 0)
                   && Number(ent.b_fun_id || 0) === Number(entityForm.b_fun_id || 0)
                   && Number(ent.loc_id || 0) === Number(entityForm.loc_id || 0)
                 );
-                const broaderMatch = !exactMatch && entities.find(ent =>
+                const broaderMatch = !exactMatch && pool.find(ent =>
                   (!ent.sbu_id || Number(ent.sbu_id) === Number(entityForm.sbu_id || 0))
                   && (!ent.b_fun_id || Number(ent.b_fun_id) === Number(entityForm.b_fun_id || 0))
                   && (!ent.loc_id || Number(ent.loc_id) === Number(entityForm.loc_id || 0))
                 );
                 const existingMatch = exactMatch || broaderMatch;
+                const isExistingActive = existingMatch?.status === 'Active';
                 return (
                   <>
                     {existingMatch && (
                       <div style={{
                         marginTop: '16px', padding: '12px 16px', borderRadius: '8px',
-                        border: '1px solid var(--warning-border, #f59e0b)',
-                        background: 'var(--warning-bg, rgba(245, 158, 11, 0.1))',
-                        color: 'var(--warning-text, #b45309)',
+                        border: `1px solid ${isExistingActive ? 'var(--danger-border, #ef4444)' : 'var(--warning-border, #f59e0b)'}`,
+                        background: isExistingActive ? 'var(--danger-bg, rgba(239, 68, 68, 0.08))' : 'var(--warning-bg, rgba(245, 158, 11, 0.1))',
+                        color: isExistingActive ? 'var(--danger-text, #dc2626)' : 'var(--warning-text, #b45309)',
                         fontSize: '13px', fontWeight: 600,
                       }}>
-                        A similar Budget Entity (<strong>{existingMatch.entity_name}</strong>){broaderMatch ? ' covering All SBUs/Locations' : ''} already exists — saving will update that entity instead of creating a duplicate.
+                        A similar Budget Entity (<strong>{existingMatch.entity_name}</strong>) already exists and is currently <strong>{existingMatch.status}</strong>.
+                        {isExistingActive ? ' Duplicate creation is blocked.' : ' You can activate it or create a new one on submit.'}
                       </div>
                     )}
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
                       <button type="button" className="btn btn-ghost" onClick={() => setEntityModal(null)}>Cancel</button>
                       <button type="submit" className="btn btn-primary" style={{ padding: '0 28px' }}>
-                        {existingMatch ? 'Update Existing Entity' : 'Submit'}
+                        Submit
                       </button>
                     </div>
                   </>
@@ -1556,6 +1618,65 @@ export default function BudgetAllocation() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* POPUP MODAL: Active / Inactive Budget Entity Conflict */}
+      {entityConflictPopup && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, zIndex: 1200,
+            background: 'rgba(15, 23, 42, 0.55)', backdropFilter: 'blur(3px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px',
+          }}
+          onClick={() => setEntityConflictPopup(null)}
+        >
+          <div
+            className="card"
+            style={{ maxWidth: '480px', width: '100%', padding: '24px', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+              <AlertTriangle size={24} color={entityConflictPopup.conflict === 'ACTIVE' ? '#ef4444' : '#f59e0b'} />
+              <h3 style={{ margin: 0, fontSize: '18px' }}>
+                {entityConflictPopup.conflict === 'ACTIVE' ? 'Budget Entity Already Active' : 'Inactive Budget Entity Found'}
+              </h3>
+            </div>
+
+            <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '18px' }}>
+              {entityConflictPopup.conflict === 'ACTIVE' ? (
+                <>
+                  A similar Budget Entity (<strong>{entityConflictPopup.existing?.entity_name}</strong>) already exists and is currently{' '}
+                  <strong style={{ color: '#16a34a' }}>Active</strong>. Duplicate creation is not allowed.
+                </>
+              ) : (
+                <>
+                  A similar Budget Entity (<strong>{entityConflictPopup.existing?.entity_name}</strong>) already exists and is currently{' '}
+                  <strong style={{ color: '#d97706' }}>Inactive</strong>. Would you like to activate the existing entity or create a new one?
+                </>
+              )}
+            </p>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+              {entityConflictPopup.conflict === 'ACTIVE' ? (
+                <button type="button" className="btn btn-primary" onClick={() => setEntityConflictPopup(null)}>
+                  OK
+                </button>
+              ) : (
+                <>
+                  <button type="button" className="btn btn-ghost" onClick={() => setEntityConflictPopup(null)}>
+                    Cancel
+                  </button>
+                  <button type="button" className="btn btn-outline" onClick={handleForceCreateEntity}>
+                    Create New
+                  </button>
+                  <button type="button" className="btn btn-primary" onClick={handleActivateExistingEntity}>
+                    Activate Existing
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
