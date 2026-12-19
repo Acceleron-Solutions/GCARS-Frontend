@@ -19,7 +19,8 @@ import {
   IndianRupee,
   TrendingUp,
   Layers,
-  Wallet
+  Wallet,
+  Printer
 } from 'lucide-react';
 
 const APPROVED_STATUSES = ['Approved', 'Sanction number generated', 'SANCTION NUMBER GENERATED', 'COMPLETE', 'PO CREATED', 'ASSET CREATED'];
@@ -208,27 +209,65 @@ export default function Reports() {
     const wb = XLSX.utils.book_new();
 
     if (tab === 'all_capex') {
-      const capexRows = requests.filter(r => String(r.request_type || '').toUpperCase() !== 'OPEX' && !String(r.budget_type || '').toUpperCase().includes('OPEX'));
-      const opexRows  = requests.filter(r => String(r.request_type || '').toUpperCase() === 'OPEX' || String(r.budget_type || '').toUpperCase().includes('OPEX'));
+      const fmtD = (d) => d ? new Date(d).toLocaleDateString('en-IN') : '';
+      const fmtDt = (d) => d ? new Date(d).toLocaleString('en-IN') : '';
+      const mapReqRow = (r) => ({
+        'REQUEST ID': r.capex_no || '',
+        'REQUESTER NAME': r.requester_name || '',
+        'B FUN': r.b_func || '',
+        'SBU': r.sbu || '',
+        'LOCATION': r.location || '',
+        'GRADE': r.grade || '',
+        'REQUESTED DATE': fmtD(r.requested_date),
+        'ASSET GROUP': r.asset_group || '',
+        'ASSET TYPE': r.asset_type || '',
+        'BUDGET TYPE': r.budget_type || '',
+        'SANCTION NO': r.sanction_no || '',
+        'ASSET NAME': r.asset_name || '',
+        'ASSET DESCRIPTION': r.asset_description || '',
+        'ASSET JUSTIFICATION': r.asset_justification || '',
+        'QUANTITY': Number(r.asset_quantity || 1),
+        'PROCUREMENT COST': r.approve_amount != null ? Number(r.approve_amount) : Number(r.amount_ext_gst || 0),
+        'SAP ACTUALS': r.actual_cost != null ? Number(r.actual_cost) : '',
+        'STATUS': r.status || '',
+        'PENDING WITH': r.pending_with || '',
+        'PENDING WITH EMPLOYEE ID': r.pending_with_employee || '',
+        'PENDING WITH APPROVER NAME': r.pending_with_approver_name || '',
+        'FAILED REASON': r.failed_txt || '',
+        'REJECTER NAME': r.rejecter_name || '',
+        'NON BUDGETED REQUESTER COMMENT': r.non_budgeted_user_comment || '',
+        'NON BUDGETED SUPERVISOR COMMENT': r.non_budgeted_supervisor_comment || '',
+        'NON BUDGETED BUDGET OWNER COMMENT': r.non_budgeted_budgetowner_comment || '',
+        'NON BUDGETED ACCOUNTANT COMMENT': r.non_budgeted_accountant_comment || '',
+        'NON BUDGETED CFO COMMENT': r.non_budgeted_cfo_comment || '',
+        'SUPERVISOR COMMENT': [r.supervisor_comment, fmtDt(r.supervisor_approve_date)].filter(Boolean).join(' '),
+        'BUDGET OWNER COMMENT': [r.budget_owner_comment, fmtDt(r.owner_approve_date)].filter(Boolean).join(' '),
+        'ACCOUNTANT COMMENT': [r.accountant_comment, fmtDt(r.accountant_approve_date)].filter(Boolean).join(' '),
+        'CFO COMMENT': [r.cfo_comment, fmtDt(r.cfo_approve_date)].filter(Boolean).join(' '),
+        'CMD COMMENT': [r.cmd_comment, fmtDt(r.cmd_approve_date)].filter(Boolean).join(' '),
+        'FINANCE COMMENT': [r.finance_comment, fmtDt(r.finance_approve_date)].filter(Boolean).join(' '),
+        'ASSET NO': r.asset_no || '',
+      });
+      const capexRows = requests.filter(r => String(r.request_type || '').toUpperCase() !== 'OPEX' && !String(r.budget_type || '').toUpperCase().includes('OPEX')).map(mapReqRow);
+      const opexRows  = requests.filter(r => String(r.request_type || '').toUpperCase() === 'OPEX' || String(r.budget_type || '').toUpperCase().includes('OPEX')).map(mapReqRow);
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(capexRows.length ? capexRows : [{ Info: 'No CAPEX records' }]), 'CAPEX');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(opexRows.length ? opexRows : [{ Info: 'No OPEX records' }]), 'OPEX');
     } else if (tab === 'budget_actual' || tab === 'budget_report') {
-      // Split into CAPEX & OPEX tabs
+      // Split into CAPEX & OPEX tabs matching legacy budgetVSactual.xlsx
       const mapRow = (r) => ({
-        'Asset Group': r.asset_group || '',
-        'Asset Type': r.asset_type || 'All Types',
-        'Budget Entity': r.entity_name || '',
-        'SBU': r.sbu || 'ALL',
-        'Broad Function': r.broad_function || 'ALL',
-        'Location': r.location || 'ALL',
+        'ASSET Group': r.asset_group || '',
+        'ASSET Type': r.asset_type || 'All Types',
+        'Budget Entity Sbu': r.sbu || 'ALL',
+        'Budget Entity Broad Function': r.broad_function || 'ALL',
+        'Budget Entity Location': r.location || 'ALL',
         'Budget Description': r.description || '',
         'Budget Type': r.budget_type || '',
         'Year': r.year,
-        'Budgeted Amount (Rs)': Number(r.budgeted_amount || 0),
-        'Committed Amount (Rs)': Number(r.committed_amount || 0),
-        'Consumed Amount (Rs)': Number(r.consumed_amount || 0),
-        'SAP Actual Amount (Rs)': Number(r.sap_actual_amount || 0),
-        'Available Balance (Rs)': Number(r.available_amount || 0),
+        'Budgeted Amount': Number(r.budgeted_amount || 0),
+        'Budgeted Commited Amount': Number(r.committed_amount || 0),
+        'Budgeted Consumed Amount': Number(r.consumed_amount || 0),
+        'Sap Actual Amount': Number(r.sap_actual_amount || 0),
+        'Available Balance': Number(r.available_amount || 0),
         'Utilization %': Number(r.utilization_pct || 0)
       });
       const capexSheet = budgetActual.filter(r => Number(r.budget_type_id) !== 3).map(mapRow);
@@ -242,6 +281,48 @@ export default function Reports() {
 
     XLSX.writeFile(wb, `GCARS_${tab}_${filters.year || 'all'}.xlsx`);
     toast.success(`Exported ${activeRows.length} rows to Excel (.xlsx)`);
+  };
+
+  const printReport = () => {
+    if (!activeRows.length) {
+      toast.error('No data to print');
+      return;
+    }
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const headers = Object.keys(activeRows[0]);
+    const tabTitle = REPORT_TABS.find(t => t.key === tab)?.label || tab;
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>GCARS Report - ${esc(tabTitle)}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 20px; color: #1e293b; font-size: 11px; }
+    .print-btn { float: right; padding: 6px 14px; border: 1px solid #0f62fe; background: #fff; color: #0f62fe; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    @media print { .print-btn { display: none; } body { margin: 8px; } }
+  </style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">Print</button>
+  <h2>G-CARS 2 — ${esc(tabTitle)} (${esc(filters.year || 'All Years')})</h2>
+  <table>
+    <thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${activeRows.map(r => `<tr>${headers.map(h => `<td>${esc(r[h] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table>
+</body>
+</html>`;
+    const win = window.open('', '_blank', 'width=1100,height=780');
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    } else {
+      toast.error('Please allow pop-ups to print this report');
+    }
   };
 
   // Summary metrics for the active tab
@@ -292,6 +373,9 @@ export default function Reports() {
         <div className="page-actions" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button className="btn btn-primary" onClick={exportExcel} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <FileSpreadsheet size={16} /> Export Excel (.xlsx)
+          </button>
+          <button className="btn btn-ghost" onClick={printReport} style={{ display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid var(--border)' }}>
+            <Printer size={16} /> Print Report
           </button>
           <button className="btn btn-ghost" onClick={exportCSV} style={{ display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid var(--border)' }}>
             <Download size={16} /> Export CSV

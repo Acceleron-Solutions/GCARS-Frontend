@@ -24,7 +24,8 @@ import {
   ShieldCheck,
   AlertCircle,
   Trash2,
-  Edit
+  Edit,
+  Printer
 } from 'lucide-react';
 
 const STATUS_BADGE = {
@@ -198,6 +199,139 @@ export default function RequestDetail() {
     }
   };
 
+  const handlePrintRequest = () => {
+    if (!request) return;
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+    const fmtDt = (d) => d ? new Date(d).toLocaleString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+    const isOpexPrint = Number(request.budget_type) === 3 || String(request.request_type || '').toUpperCase() === 'OPEX';
+    const isNonBudgetedPrint = Number(request.budget_type) === 2;
+    const multiItemsHtml = (request.items && request.items.length > 0) ? `
+      <h4 style="margin:18px 0 8px;">Multi-Asset Line Items</h4>
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Asset Name</th><th>Description</th><th>Qty</th>${!isOpexPrint ? '<th>Amount (Excl. GST)</th>' : ''}</tr></thead>
+        <tbody>
+          ${request.items.map((it, idx) => `<tr><td>${idx + 1}</td><td>${esc(it.asset_name)}</td><td>${esc(it.asset_description)}</td><td>${esc(it.asset_quantity || 1)}</td>${!isOpexPrint ? `<td>₹${Number(it.amount_ext_gst || 0).toLocaleString('en-IN')}</td>` : ''}</tr>`).join('')}
+        </tbody>
+      </table>` : '';
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CARS | Print Request - ${esc(request.capex_no)}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 24px; color: #1e293b; font-size: 13px; }
+    .print-btn { float: right; padding: 6px 16px; border: 1px solid #0f62fe; background: #fff; color: #0f62fe; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    h2 { text-align: center; margin: 0 0 18px; font-size: 20px; }
+    h4 { margin: 16px 0 8px; font-size: 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; }
+    .tbl { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .tbl td, .tbl th { border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top; text-align: left; }
+    .tbl th { background: #f8fafc; font-weight: 700; }
+    .lbl { font-weight: 700; font-size: 11px; color: #475569; text-transform: uppercase; margin-bottom: 3px; }
+    .val { font-size: 13px; color: #0f172a; word-break: break-word; }
+    @media print { .print-btn { display: none; } body { margin: 10px; } }
+  </style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">Print</button>
+  <h2>${isOpexPrint ? 'Opex' : 'Capex'} Request Details</h2>
+  <h4>Employee Details</h4>
+  <table class="tbl">
+    <tr>
+      <td><div class="lbl">Company Code</div><div class="val">${esc(request.compcode || '1000')}</div></td>
+      <td><div class="lbl">Employee Name</div><div class="val">${esc(request.requester_name)}</div></td>
+      <td><div class="lbl">Employee Code</div><div class="val">${esc(request.emp_no)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Grade</div><div class="val">${esc(request.grade)}</div></td>
+      <td><div class="lbl">Designation</div><div class="val">${esc(request.desg)}</div></td>
+      <td><div class="lbl">Plant</div><div class="val">${esc(request.loc_plant || request.plant_name || request.plant)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">SBU</div><div class="val">${esc(request.loc_sbu_name || request.sbu)}</div></td>
+      <td><div class="lbl">Broad Function</div><div class="val">${esc(request.loc_bfun_name || request.b_func)}</div></td>
+      <td><div class="lbl">Supervisor Name</div><div class="val">${esc(request.supervisor_name)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Location</div><div class="val">${esc(request.loc_location_name || request.location)}</div></td>
+      <td><div class="lbl">Territory</div><div class="val">${esc(request.territory)}</div></td>
+      <td><div class="lbl">Cost Centre</div><div class="val">${esc(request.costcentre)}</div></td>
+    </tr>
+  </table>
+  <h4>Request Details</h4>
+  <table class="tbl">
+    <tr>
+      <td style="width:50%"><div class="lbl">Request No</div><div class="val">${esc(request.capex_no)}</div></td>
+      <td style="width:50%"><div class="lbl">Requested Date</div><div class="val">${fmtDate(request.created_at)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Expected Date</div><div class="val">${fmtDate(request.expected_date)}</div></td>
+      <td><div class="lbl">Asset Group</div><div class="val">${esc(request.asset_group_name)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Asset Type</div><div class="val">${esc(request.asset_type_display)}</div></td>
+      <td><div class="lbl">Asset Name</div><div class="val">${esc(request.asset_name)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Budget Type</div><div class="val">${esc(request.budget_type_name)}</div></td>
+      <td><div class="lbl">Manufacturer</div><div class="val">${esc(request.manufacturer)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Description / Specification</div><div class="val">${esc(request.asset_description)}</div></td>
+      <td><div class="lbl">Justification</div><div class="val">${esc(request.asset_justification)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Quantity</div><div class="val">${esc(request.asset_quantity)}</div></td>
+      <td><div class="lbl">Total Cost of Procurement</div><div class="val">${isOpexPrint ? 'N/A (OPEX)' : `₹${Number(request.amount_ext_gst || 0).toLocaleString('en-IN')}`}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Supervisor Comment</div><div class="val">${esc(request.supervisor_comment)}<br/>${fmtDt(request.supervisor_approve_date)}</div></td>
+      <td><div class="lbl">Budget Owner Comment</div><div class="val">${esc(request.budget_owner_comment)}<br/>${fmtDt(request.owner_approve_date)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Accountant Comment</div><div class="val">${esc(request.accountant_comment)}<br/>${fmtDt(request.accountant_approve_date)}</div></td>
+      <td><div class="lbl">CFO Comment</div><div class="val">${esc(request.cfo_comment)}<br/>${fmtDt(request.cfo_approve_date)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">CMD Comment</div><div class="val">${esc(request.cmd_comment)}<br/>${fmtDt(request.cmd_approve_date)}</div></td>
+      <td><div class="lbl">Finance Comment</div><div class="val">${esc(request.finance_comment)}<br/>${fmtDt(request.finance_approve_date)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Sanction No</div><div class="val">${esc(request.sanction_no || '—')}</div></td>
+      <td><div class="lbl">Asset No / Status</div><div class="val">${esc(request.asset_no ? `${request.asset_no} (${request.status})` : request.status)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Fail Reason</div><div class="val">${esc(request.failed_txt || '—')}</div></td>
+      <td><div class="lbl">Asset Creation Mode</div><div class="val">${request.asset_counter === 'B' ? 'Bulk Asset Creation (B)' : 'Individual Asset Creation (I)'}</div></td>
+    </tr>
+    ${isNonBudgetedPrint ? `
+    <tr>
+      <td><div class="lbl">Non Budgeted Requester Comment</div><div class="val">${esc(request.non_budgeted_user_comment)}</div></td>
+      <td><div class="lbl">Non Budgeted Supervisor Comment</div><div class="val">${esc(request.non_budgeted_supervisor_comment)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Non Budgeted Budget Owner Comment</div><div class="val">${esc(request.non_budgeted_budgetowner_comment)}</div></td>
+      <td><div class="lbl">Non Budgeted Accountant Comment</div><div class="val">${esc(request.non_budgeted_accountant_comment)}</div></td>
+    </tr>
+    <tr>
+      <td><div class="lbl">Non Budgeted CFO Comment</div><div class="val">${esc(request.non_budgeted_cfo_comment)}</div></td>
+      <td></td>
+    </tr>` : ''}
+  </table>
+  ${multiItemsHtml}
+</body>
+</html>`;
+    const win = window.open('', '_blank', 'width=980,height=780');
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    } else {
+      toast.error('Please allow pop-ups to print this request');
+    }
+  };
+
   const InfoRow = ({ label, value, accent }) => (
     <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', alignItems: 'flex-start' }}>
       <div style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--muted)', minWidth: '160px', paddingTop: '2px' }}>{label}</div>
@@ -272,6 +406,13 @@ export default function RequestDetail() {
           </p>
         </div>
         <div className="page-actions" style={{ gap: '12px' }}>
+          <button
+            className="btn btn-ghost"
+            style={{ padding: '12px 20px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid var(--border)' }}
+            onClick={handlePrintRequest}
+          >
+            <Printer size={18} /> Print
+          </button>
           {canDelete && (
              <button className="btn btn-ghost" style={{ padding: '12px 24px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--danger)' }} onClick={handleDeleteRequest}><Trash2 size={18} /> Delete</button>
           )}
