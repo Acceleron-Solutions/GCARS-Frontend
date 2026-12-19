@@ -106,9 +106,7 @@ export default function NewLocationRequest() {
           setAllocations(list);
           if (list.length > 0) {
             const exactType = form.asset_type ? list.find(a => String(a.asset_type) === String(form.asset_type)) : null;
-            const globalPool = list.find(a => !a.asset_type);
-            const chosen = exactType || globalPool || (!form.asset_type ? list[0] : null);
-            setForm(prev => ({ ...prev, budget_allocation_id: chosen ? String(chosen.id) : '' }));
+            setForm(prev => ({ ...prev, budget_allocation_id: exactType ? String(exactType.id) : '' }));
           } else {
             setForm(prev => ({ ...prev, budget_allocation_id: '' }));
           }
@@ -340,8 +338,7 @@ export default function NewLocationRequest() {
             }}>
               {availBalance < Number(form.amount_ext_gst || 0) ? <AlertTriangle size={18} color="#ef4444" /> : <CheckCircle2 size={18} color="#22c55e" />}
               <div>
-                Available Budget for selected scope: <strong>₹{availBalance.toLocaleString('en-IN')}</strong>
-                {' '}(Allocated: ₹{Number(selectedAlloc.budgeted_amount).toLocaleString('en-IN')})
+                Available Budget{selectedAlloc.asset_name ? ` for ${selectedAlloc.asset_name}` : ''}: <strong>₹{availBalance.toLocaleString('en-IN')}</strong>
               </div>
             </div>
           )}

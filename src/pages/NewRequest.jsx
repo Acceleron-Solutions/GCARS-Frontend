@@ -154,9 +154,7 @@ export default function NewRequest() {
         setAllocations(list);
         if (list.length > 0) {
           const exactType = activeAssetType ? list.find(a => String(a.asset_type) === String(activeAssetType)) : null;
-          const globalPool = list.find(a => !a.asset_type);
-          const chosen = exactType || globalPool || (!activeAssetType ? list[0] : null);
-          setForm(f => ({ ...f, budget_allocation_id: chosen ? chosen.id : '' }));
+          setForm(f => ({ ...f, budget_allocation_id: exactType ? exactType.id : '' }));
         } else {
           setForm(f => ({ ...f, budget_allocation_id: '' }));
           setBudgetStatus({ checked: false, isOver: false, available: 0, message: '' });
@@ -492,7 +490,7 @@ export default function NewRequest() {
                 background: 'var(--success-bg)',
               }}>
                 <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--success-text)' }}>
-                  Available Budget: ₹{fmt(avail)} (Allocated: ₹{fmt(alloc.budgeted_amount)})
+                  Available Budget{alloc.asset_name ? ` for ${alloc.asset_name}` : ''}: ₹{fmt(avail)}
                 </div>
               </div>
             );
@@ -540,7 +538,7 @@ export default function NewRequest() {
                             color: itemOver ? 'var(--danger-text)' : 'var(--success-text)',
                             border: `1px solid ${itemOver ? 'var(--danger-border)' : 'var(--success-border)'}`,
                           }}>
-                            {itemOver ? '⚠ ' : '✓ '}Available: ₹{fmt(itemAvail)} (Allocated: ₹{fmt(itemAlloc.budgeted_amount)})
+                            {itemOver ? '⚠ ' : '✓ '}Available Budget: ₹{fmt(itemAvail)}
                           </span>
                         )}
                       </div>

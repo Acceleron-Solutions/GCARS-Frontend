@@ -663,13 +663,8 @@ export default function RequestDetail() {
                           <td style={{ textAlign: 'center' }}>{it.asset_quantity || 1}</td>
                           <td style={{ textAlign: 'right' }}>
                             {it.available_budget_info ? (
-                              <div>
-                                <div style={{ fontWeight: 700, color: it.available_budget_info.available_amount < Number(it.amount_ext_gst || 0) ? '#ef4444' : '#10b981' }}>
-                                  ₹{Number(it.available_budget_info.available_amount || 0).toLocaleString('en-IN')}
-                                </div>
-                                <div style={{ fontSize: '10px', color: 'var(--text-faint)' }}>
-                                  Alloc: ₹{Number(it.available_budget_info.budgeted_amount || 0).toLocaleString('en-IN')}
-                                </div>
+                              <div style={{ fontWeight: 700, color: it.available_budget_info.available_amount < Number(it.amount_ext_gst || 0) ? '#ef4444' : '#10b981' }}>
+                                ₹{Number(it.available_budget_info.available_amount || 0).toLocaleString('en-IN')}
                               </div>
                             ) : (
                               <span style={{ fontSize: '11px', color: 'var(--text-faint)' }}>—</span>
@@ -759,18 +754,15 @@ export default function RequestDetail() {
                     ₹{Number(availBudget.available_amount || 0).toLocaleString('en-IN')}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
-                    Asset: <strong>{availBudget.asset_type_name || request.asset_type_name || 'Asset'}</strong> · {availBudget.entity_name}
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    Allocated: ₹{Number(availBudget.budgeted_amount).toLocaleString('en-IN')} | Committed: ₹{Number(availBudget.committed_amount).toLocaleString('en-IN')} | Consumed: ₹{Number(availBudget.consumed_amount).toLocaleString('en-IN')}
+                    Asset Type: <strong>{availBudget.asset_type_name || request.asset_type_display || request.asset_type_name || 'Asset'}</strong>{availBudget.entity_name ? ` · ${availBudget.entity_name}` : ''}
                   </div>
                 </div>
               ) : (
                 <div style={{ padding: '16px', background: 'rgba(245,158,11,0.06)', borderRadius: '16px', border: '1px solid rgba(245,158,11,0.25)' }}>
                   <span style={{ fontSize: '10px', fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase' }}>Available Budget for Asset</span>
-                  <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '6px' }}>No Active Budget Pool Found</div>
+                  <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '6px' }}>No Active Budget Found</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                    {request.budget_type_name || 'Unmapped'} — verify department allocation before approving.
+                    {request.budget_type_name || 'Unmapped'} — verify asset allocation before approving.
                   </div>
                 </div>
               ))}
