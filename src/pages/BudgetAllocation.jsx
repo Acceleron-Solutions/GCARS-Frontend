@@ -1149,11 +1149,17 @@ export default function BudgetAllocation() {
                 </div>
               </div>
               {entityModal.mode === 'add' && (() => {
-                const existingMatch = entities.find(ent =>
+                const exactMatch = entities.find(ent =>
                   Number(ent.sbu_id || 0) === Number(entityForm.sbu_id || 0)
                   && Number(ent.b_fun_id || 0) === Number(entityForm.b_fun_id || 0)
                   && Number(ent.loc_id || 0) === Number(entityForm.loc_id || 0)
                 );
+                const broaderMatch = !exactMatch && entities.find(ent =>
+                  (!ent.sbu_id || Number(ent.sbu_id) === Number(entityForm.sbu_id || 0))
+                  && (!ent.b_fun_id || Number(ent.b_fun_id) === Number(entityForm.b_fun_id || 0))
+                  && (!ent.loc_id || Number(ent.loc_id) === Number(entityForm.loc_id || 0))
+                );
+                const existingMatch = exactMatch || broaderMatch;
                 return (
                   <>
                     {existingMatch && (
@@ -1164,7 +1170,7 @@ export default function BudgetAllocation() {
                         color: 'var(--warning-text, #b45309)',
                         fontSize: '13px', fontWeight: 600,
                       }}>
-                        A similar Budget Entity (<strong>{existingMatch.entity_name}</strong>) already exists — saving will update that entity instead of creating a duplicate.
+                        A similar Budget Entity (<strong>{existingMatch.entity_name}</strong>){broaderMatch ? ' covering All SBUs/Locations' : ''} already exists — saving will update that entity instead of creating a duplicate.
                       </div>
                     )}
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
