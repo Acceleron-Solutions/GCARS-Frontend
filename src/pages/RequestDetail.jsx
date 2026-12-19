@@ -851,6 +851,15 @@ export default function RequestDetail() {
                           {step.actor_name}
                         </div>
                       )}
+                      {step.action_date && (isApproved || isRejected || isCurrent) && (
+                        <div style={{ fontSize: '10.5px', color: 'var(--text-faint)', marginTop: '2px' }}>
+                          {isCurrent ? 'Pending since ' : ''}
+                          {new Date(step.action_date).toLocaleString('en-IN', {
+                            day: '2-digit', month: 'short', year: 'numeric',
+                            hour: '2-digit', minute: '2-digit', hour12: true,
+                          })}
+                        </div>
+                      )}
                       {step.comment && (
                         <div style={{ 
                           fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px', 
@@ -878,6 +887,14 @@ export default function RequestDetail() {
                    <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
                       {request.currentApproverDetails?.name || request.active_approver_name || request.active_approver}
                    </div>
+                   {(request.updated_at || request.created_at) && (
+                     <div style={{ fontSize: '11px', color: 'var(--text-faint)', marginTop: '2px' }}>
+                       Since {new Date(request.updated_at || request.created_at).toLocaleString('en-IN', {
+                         day: '2-digit', month: 'short', year: 'numeric',
+                         hour: '2-digit', minute: '2-digit', hour12: true,
+                       })}
+                     </div>
+                   )}
                 </div>
               </div>
             )}
