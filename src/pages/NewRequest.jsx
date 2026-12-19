@@ -605,7 +605,18 @@ export default function NewRequest() {
                 <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                   {attachments.length === 0 ? 'No file chosen' : `${attachments.length} file(s) selected`}
                 </span>
-                <input type="file" id="fileInput" multiple hidden onChange={e => setAttachments(prev => [...prev, ...Array.from(e.target.files)])} />
+                <input
+                  type="file"
+                  id="fileInput"
+                  multiple
+                  accept=".doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.pdf"
+                  hidden
+                  onChange={e => {
+                    const picked = Array.from(e.target.files || []);
+                    if (picked.length) setAttachments(prev => [...prev, ...picked]);
+                    e.target.value = '';
+                  }}
+                />
               </div>
 
               {attachments.length > 0 && (

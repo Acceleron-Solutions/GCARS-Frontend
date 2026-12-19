@@ -673,7 +673,7 @@ export default function RequestDetail() {
               <div style={{ marginTop: '24px', paddingBottom: '8px', borderBottom: '1px solid var(--border-2)' }}>
                 <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '12px' }}>Supporting Documents & Quotations</div>
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                  {request.quotation.split(';').filter(Boolean).map((file, idx) => {
+                  {request.quotation.split(/[;,]/).map(f => f.trim()).filter(Boolean).map((file, idx) => {
                     const uploadBase = import.meta.env.VITE_API_URL
                       ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')
                       : ((import.meta.env.BASE_URL || '/gcars2').replace(/\/+$/, ''));

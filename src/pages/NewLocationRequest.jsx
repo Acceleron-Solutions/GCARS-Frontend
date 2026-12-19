@@ -421,9 +421,39 @@ export default function NewLocationRequest() {
 
           <div className="form-group" style={{ marginTop: '18px' }}>
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Upload size={15} /> Supporting Quotations / Documents (PDF, Excel, Images)
+              <Upload size={15} /> Supporting Quotations / Documents (PDF, Excel, Word, Images — Multiple Allowed)
             </label>
-            <input type="file" multiple className="form-control" onChange={e => setFiles(Array.from(e.target.files || []))} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <label className="btn btn-ghost" style={{ border: '1px solid var(--border)', cursor: 'pointer', margin: 0 }}>
+                <Upload size={15} /> Choose Files
+                <input
+                  type="file"
+                  multiple
+                  accept=".doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.pdf"
+                  hidden
+                  onChange={e => {
+                    const picked = Array.from(e.target.files || []);
+                    if (picked.length) setFiles(prev => [...prev, ...picked]);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+                {files.length === 0 ? 'No file chosen' : `${files.length} file(s) selected`}
+              </span>
+            </div>
+            {files.length > 0 && (
+              <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: '460px' }}>
+                {files.map((file, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', fontSize: '12.5px', padding: '7px 12px', background: 'var(--bg-2)', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name}</span>
+                    <button type="button" onClick={() => setFiles(prev => prev.filter((_, j) => j !== i))} style={{ color: 'var(--coral)', border: 'none', background: 'none', cursor: 'pointer', fontWeight: 700 }}>
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
