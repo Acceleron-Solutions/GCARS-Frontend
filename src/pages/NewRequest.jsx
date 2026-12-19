@@ -196,9 +196,8 @@ export default function NewRequest() {
       : Number(a?.budgeted_amount || 0) - Number(a?.committed_amount || 0) - Number(a?.budget_amount_consumed || 0)
   );
   const isBudgetedMulti = multiAsset && form.request_type !== 'OPEX' && String(form.budget_type) !== '2' && Number(form.budget_type) !== 3;
-  const availableAllocations = allocations.filter(a => getAllocAvailable(a) > 0);
-  const hasGlobalAlloc = availableAllocations.some(a => !a.asset_type && !a.asset_group);
-  const multiAssetGroups = isBudgetedMulti && allocations.length > 0 && !hasGlobalAlloc
+  const availableAllocations = allocations.filter(a => a.asset_type && getAllocAvailable(a) > 0);
+  const multiAssetGroups = isBudgetedMulti && allocations.length > 0
     ? assetGroups.filter(ag => availableAllocations.some(a =>
         String(a.asset_group) === String(ag.id)
         || assetTypes.some(t => String(t.id) === String(a.asset_type) && String(t.asset_group) === String(ag.id))
@@ -206,19 +205,12 @@ export default function NewRequest() {
     : assetGroups;
   const getMultiAssetTypesForGroup = (groupId) => {
     const byGroup = assetTypes.filter(t => String(t.asset_group) === String(groupId));
-    if (!isBudgetedMulti || allocations.length === 0 || hasGlobalAlloc) return byGroup;
-    const hasGroupPool = availableAllocations.some(a => !a.asset_type && String(a.asset_group) === String(groupId));
-    if (hasGroupPool) return byGroup;
+    if (!isBudgetedMulti || allocations.length === 0) return byGroup;
     return byGroup.filter(t => availableAllocations.some(a => String(a.asset_type) === String(t.id)));
   };
   const resolveItemAllocation = (item) => {
     if (!item?.asset_type) return null;
-    return (
-      allocations.find(a => String(a.asset_type) === String(item.asset_type))
-      || allocations.find(a => !a.asset_type && (!a.asset_group || String(a.asset_group) === String(item.asset_group)))
-      || allocations.find(a => !a.asset_type)
-      || null
-    );
+    return allocations.find(a => String(a.asset_type) === String(item.asset_type)) || null;
   };
 
   const handleSubmit = async (e) => {

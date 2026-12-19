@@ -643,6 +643,7 @@ export default function RequestDetail() {
                         <th>Asset Type / Group</th>
                         <th>Basis</th>
                         <th style={{ textAlign: 'center' }}>Qty</th>
+                        <th style={{ textAlign: 'right' }}>Available Budget</th>
                         <th style={{ textAlign: 'right', padding: '12px 16px' }}>Amount (Excl. GST)</th>
                       </tr>
                     </thead>
@@ -660,6 +661,20 @@ export default function RequestDetail() {
                           </td>
                           <td style={{ fontSize: '11px', textTransform: 'uppercase' }}>{it.procurement || request.procurement || 'NEW'}</td>
                           <td style={{ textAlign: 'center' }}>{it.asset_quantity || 1}</td>
+                          <td style={{ textAlign: 'right' }}>
+                            {it.available_budget_info ? (
+                              <div>
+                                <div style={{ fontWeight: 700, color: it.available_budget_info.available_amount < Number(it.amount_ext_gst || 0) ? '#ef4444' : '#10b981' }}>
+                                  ₹{Number(it.available_budget_info.available_amount || 0).toLocaleString('en-IN')}
+                                </div>
+                                <div style={{ fontSize: '10px', color: 'var(--text-faint)' }}>
+                                  Alloc: ₹{Number(it.available_budget_info.budgeted_amount || 0).toLocaleString('en-IN')}
+                                </div>
+                              </div>
+                            ) : (
+                              <span style={{ fontSize: '11px', color: 'var(--text-faint)' }}>—</span>
+                            )}
+                          </td>
                           <td style={{ textAlign: 'right', padding: '12px 16px', fontWeight: 600 }}>₹{Number(it.amount_ext_gst || 0).toLocaleString('en-IN')}</td>
                         </tr>
                       ))}
@@ -744,7 +759,7 @@ export default function RequestDetail() {
                     ₹{Number(availBudget.available_amount || 0).toLocaleString('en-IN')}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
-                    Pool: <strong>{availBudget.entity_name}</strong>{availBudget.is_fallback ? ' (Matched Dept Pool)' : ''}
+                    Asset: <strong>{availBudget.asset_type_name || request.asset_type_name || 'Asset'}</strong> · {availBudget.entity_name}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     Allocated: ₹{Number(availBudget.budgeted_amount).toLocaleString('en-IN')} | Committed: ₹{Number(availBudget.committed_amount).toLocaleString('en-IN')} | Consumed: ₹{Number(availBudget.consumed_amount).toLocaleString('en-IN')}
