@@ -740,7 +740,7 @@ export default function RequestDetail() {
                 </div>
               </div>
               
-              {request.request_type !== 'OPEX' && Number(request.budget_type) !== 3 && (availBudget ? (
+              {request.request_type !== 'OPEX' && Number(request.budget_type) !== 3 && !(request.is_multi_asset || (request.items && request.items.length > 0)) && (availBudget ? (
                 <div style={{
                   padding: '16px',
                   background: availBudget.available_amount < Number(request.amount_ext_gst || 0) ? 'rgba(239,68,68,0.06)' : 'rgba(59,130,246,0.06)',

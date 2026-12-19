@@ -456,8 +456,8 @@ export default function NewBulkRequest() {
             )}
           </div>
 
-          {/* Budget Checker inline alert */}
-          {!budgetStatus.checked && form.request_type !== 'OPEX' && Number(form.budget_type) !== 3 && form.budget_allocation_id && (() => {
+          {/* Budget Checker inline alert (single-asset only; multi-asset shows per-item budgets) */}
+          {!multiAsset && !budgetStatus.checked && form.request_type !== 'OPEX' && Number(form.budget_type) !== 3 && form.budget_allocation_id && (() => {
             const alloc = allocations.find(a => String(a.id) === String(form.budget_allocation_id));
             if (!alloc) return null;
             const avail = alloc.available_amount !== undefined && alloc.available_amount !== null
@@ -475,7 +475,7 @@ export default function NewBulkRequest() {
               </div>
             );
           })()}
-          {budgetStatus.checked && (
+          {!multiAsset && budgetStatus.checked && (
             <div style={{
               marginTop: '16px', padding: '12px 16px', borderRadius: '8px',
               border: `1px solid ${budgetStatus.isOver ? 'var(--danger-border)' : 'var(--success-border)'}`,
