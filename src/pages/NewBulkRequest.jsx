@@ -136,21 +136,24 @@ export default function NewBulkRequest() {
         year: new Date().getFullYear(),
         budget_type: form.budget_type,
       });
-      if (form.sbu) qs.append('target_sbu', form.sbu);
-      if (form.location) qs.append('target_location', form.location);
+      if (form.sbu) qs.append('sbu', form.sbu);
+      if (form.location) qs.append('location_id', form.location);
 
+      const activeAssetType = multiAsset ? (items[0]?.asset_type || '') : form.asset_type;
       api.get(`/masters/allocations?${qs.toString()}`).then(res => {
         const list = res.data.data || [];
         setAllocations(list);
-        // Automatically allocate based on selected SBU, Function, and Location
         if (list.length > 0) {
-          setForm(f => ({ ...f, budget_allocation_id: list[0].id }));
+          const exactType = activeAssetType ? list.find(a => String(a.asset_type) === String(activeAssetType)) : null;
+          const globalPool = list.find(a => !a.asset_type);
+          const chosen = exactType || globalPool || (!activeAssetType ? list[0] : null);
+          setForm(f => ({ ...f, budget_allocation_id: chosen ? chosen.id : '' }));
         } else {
           setForm(f => ({ ...f, budget_allocation_id: '' }));
         }
       });
     }
-  }, [form.budget_type, form.sbu, form.location]);
+  }, [form.budget_type, form.sbu, form.location, form.asset_type, multiAsset, items]);
 
   // Real-time Budget Check
   const checkBudget = useCallback(async () => {
@@ -176,6 +179,37 @@ export default function NewBulkRequest() {
   }, [checkBudget]);
 
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
+
+  const getAllocAvailable = (a) => (
+    a?.available_amount !== undefined && a?.available_amount !== null
+      ? Number(a.available_amount)
+      : Number(a?.budgeted_amount || 0) - Number(a?.committed_amount || 0) - Number(a?.budget_amount_consumed || 0)
+  );
+  const isBudgetedMulti = multiAsset && form.request_type !== 'OPEX' && String(form.budget_type) !== '2' && Number(form.budget_type) !== 3;
+  const availableAllocations = allocations.filter(a => getAllocAvailable(a) > 0);
+  const hasGlobalAlloc = availableAllocations.some(a => !a.asset_type && !a.asset_group);
+  const multiAssetGroups = isBudgetedMulti && allocations.length > 0 && !hasGlobalAlloc
+    ? assetGroups.filter(ag => availableAllocations.some(a =>
+        String(a.asset_group) === String(ag.id)
+        || assetTypes.some(t => String(t.id) === String(a.asset_type) && String(t.asset_group) === String(ag.id))
+      ))
+    : assetGroups;
+  const getMultiAssetTypesForGroup = (groupId) => {
+    const byGroup = assetTypes.filter(t => String(t.asset_group) === String(groupId));
+    if (!isBudgetedMulti || allocations.length === 0 || hasGlobalAlloc) return byGroup;
+    const hasGroupPool = availableAllocations.some(a => !a.asset_type && String(a.asset_group) === String(groupId));
+    if (hasGroupPool) return byGroup;
+    return byGroup.filter(t => availableAllocations.some(a => String(a.asset_type) === String(t.id)));
+  };
+  const resolveItemAllocation = (item) => {
+    if (!item?.asset_type) return null;
+    return (
+      allocations.find(a => String(a.asset_type) === String(item.asset_type))
+      || allocations.find(a => !a.asset_type && (!a.asset_group || String(a.asset_group) === String(item.asset_group)))
+      || allocations.find(a => !a.asset_type)
+      || null
+    );
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -472,10 +506,30 @@ export default function NewBulkRequest() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                {items.map((item, idx) => (
+                {items.map((item, idx) => {
+                  const itemAlloc = form.request_type !== 'OPEX' && String(form.budget_type) !== '2' ? resolveItemAllocation(item) : null;
+                  const itemAvail = itemAlloc ? getAllocAvailable(itemAlloc) : null;
+                  const usedForAlloc = itemAlloc
+                    ? items.filter(x => resolveItemAllocation(x)?.id === itemAlloc.id).reduce((s, x) => s + Number(x.amount_ext_gst || 0), 0)
+                    : 0;
+                  const itemOver = itemAlloc && usedForAlloc > itemAvail;
+                  const filteredTypes = getMultiAssetTypesForGroup(item.asset_group);
+                  return (
                   <div key={idx} style={{ padding: '24px', background: 'var(--bg-2)', borderRadius: '12px', border: '1px solid var(--border-2)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                      <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)' }}>Item {idx + 1}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)' }}>Item {idx + 1}</span>
+                        {itemAlloc && (
+                          <span style={{
+                            fontSize: '12px', fontWeight: 600, padding: '3px 10px', borderRadius: '20px',
+                            background: itemOver ? 'var(--danger-bg)' : 'var(--success-bg)',
+                            color: itemOver ? 'var(--danger-text)' : 'var(--success-text)',
+                            border: `1px solid ${itemOver ? 'var(--danger-border)' : 'var(--success-border)'}`,
+                          }}>
+                            {itemOver ? '⚠ ' : '✓ '}Available: ₹{fmt(itemAvail)} (Allocated: ₹{fmt(itemAlloc.budgeted_amount)})
+                          </span>
+                        )}
+                      </div>
                       {items.length > 1 && (
                         <button type="button" className="btn btn-ghost btn-sm" style={{ color: 'var(--coral)' }} onClick={() => setItems(it => it.filter((_, j) => j !== idx))}>
                           <Trash2 size={14} style={{ marginRight: '6px' }} /> Remove
@@ -488,14 +542,14 @@ export default function NewBulkRequest() {
                         <label className="form-label">Asset Group<span style={{color:'var(--coral)'}}>*</span></label>
                         <SmartSelect className="form-control" value={item.asset_group || ''} onChange={e => setItems(it => it.map((x, j) => j === idx ? { ...x, asset_group: e.target.value, asset_type: '' } : x))} required>
                           <option value="">--- Select Asset Group ---</option>
-                          {assetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
+                          {multiAssetGroups.map(ag => <option key={ag.id} value={ag.id}>{ag.name}</option>)}
                         </SmartSelect>
                       </div>
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label className="form-label">Asset Type<span style={{color:'var(--coral)'}}>*</span></label>
                         <SmartSelect className="form-control" value={item.asset_type} onChange={e => setItems(it => it.map((x, j) => j === idx ? { ...x, asset_type: e.target.value } : x))} required disabled={!item.asset_group}>
                           <option value="">--- Select Asset Type ---</option>
-                          {assetTypes.filter(t => String(t.asset_group) === String(item.asset_group)).map(at => <option key={at.id} value={at.id}>{at.asset_name}</option>)}
+                          {filteredTypes.map(at => <option key={at.id} value={at.id}>{at.asset_name}</option>)}
                         </SmartSelect>
                       </div>
 
@@ -525,7 +579,8 @@ export default function NewBulkRequest() {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
