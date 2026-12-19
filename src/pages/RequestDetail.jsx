@@ -88,7 +88,7 @@ export default function RequestDetail() {
 
   // Fetch asset types and budget types when request is at finance step
   useEffect(() => {
-    if (request?.active_approver === 'finance') {
+    if (['finance', 'finance_admin'].includes(String(request?.active_approver || '').toLowerCase())) {
        api.get('/masters/asset-types').then(res => {
           if (res.data.success) {
             setAssetTypes(res.data.data);
@@ -101,7 +101,7 @@ export default function RequestDetail() {
   }, [request?.active_approver, request?.asset_type]);
 
   useEffect(() => {
-    if (actionModal === 'approve' && request?.active_approver === 'finance') {
+    if (actionModal === 'approve' && ['finance', 'finance_admin'].includes(String(request?.active_approver || '').toLowerCase())) {
        api.get('/masters/budget-types').then(res => {
           if (res.data.success) {
             setBudgetTypes(res.data.data);
@@ -163,9 +163,9 @@ export default function RequestDetail() {
       const payload = { 
          comment, 
          forwardToLeadership: action === 'approve' ? forwardToLeadership : false,
-         asset_no: (action === 'approve' && request?.active_approver === 'finance') ? assetNo : undefined
+         asset_no: (action === 'approve' && ['finance', 'finance_admin'].includes(String(request?.active_approver || '').toLowerCase())) ? assetNo : undefined
       };
-      if (action === 'approve' && request?.active_approver === 'finance') {
+      if (action === 'approve' && ['finance', 'finance_admin'].includes(String(request?.active_approver || '').toLowerCase())) {
          if (newAllocation) payload.budget_type_id = parseInt(newAllocation, 10);
          if (selectedAssetType) payload.asset_type = parseInt(selectedAssetType, 10);
          if (financeCostCentre !== undefined) payload.costcentre = financeCostCentre.trim();
@@ -531,7 +531,7 @@ export default function RequestDetail() {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Asset Type</div>
-                    {canApprove && request?.active_approver === 'finance' && !isEditingAssetType && (
+                    {canApprove && ['finance', 'finance_admin'].includes(String(request?.active_approver || '').toLowerCase()) && !isEditingAssetType && (
                       <button 
                         className="btn btn-ghost btn-sm" 
                         style={{ padding: '2px 8px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px', height: '24px' }}
@@ -968,7 +968,7 @@ export default function RequestDetail() {
                 </div>
               )}
 
-              {actionModal === 'approve' && request?.active_approver === 'finance' && (
+              {actionModal === 'approve' && ['finance', 'finance_admin'].includes(String(request?.active_approver || '').toLowerCase()) && (
                 <div className="form-group" style={{ marginBottom: '16px', padding: '16px', background: 'var(--bg-2)', borderRadius: '12px', border: '1px solid var(--border)' }}>
                   {/* Option to change Asset Type */}
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>Adjust Asset Type</label>
