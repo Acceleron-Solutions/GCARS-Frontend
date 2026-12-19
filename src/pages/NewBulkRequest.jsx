@@ -431,6 +431,24 @@ export default function NewBulkRequest() {
           </div>
 
           {/* Budget Checker inline alert */}
+          {!budgetStatus.checked && form.request_type !== 'OPEX' && Number(form.budget_type) !== 3 && form.budget_allocation_id && (() => {
+            const alloc = allocations.find(a => String(a.id) === String(form.budget_allocation_id));
+            if (!alloc) return null;
+            const avail = alloc.available_amount !== undefined && alloc.available_amount !== null
+              ? Number(alloc.available_amount)
+              : Number(alloc.budgeted_amount || 0) - Number(alloc.committed_amount || 0) - Number(alloc.budget_amount_consumed || 0);
+            return (
+              <div style={{
+                marginTop: '16px', padding: '12px 16px', borderRadius: '8px',
+                border: '1px solid var(--success-border)',
+                background: 'var(--success-bg)',
+              }}>
+                <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--success-text)' }}>
+                  Available Budget: ₹{fmt(avail)} (Allocated: ₹{fmt(alloc.budgeted_amount)})
+                </div>
+              </div>
+            );
+          })()}
           {budgetStatus.checked && (
             <div style={{
               marginTop: '16px', padding: '12px 16px', borderRadius: '8px',

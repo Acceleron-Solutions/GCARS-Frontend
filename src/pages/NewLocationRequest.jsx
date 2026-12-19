@@ -317,7 +317,9 @@ export default function NewLocationRequest() {
                 <SmartSelect className="form-control" value={form.budget_allocation_id} onChange={e => setForm({ ...form, budget_allocation_id: e.target.value })}>
                   <option value="">— Auto-match / None —</option>
                   {allocations.map(a => {
-                    const avail = Number(a.budgeted_amount || 0) - Number(a.committed_amount || 0) - Number(a.budget_amount_consumed || 0);
+                    const avail = a.available_amount !== undefined && a.available_amount !== null
+                      ? Number(a.available_amount)
+                      : Number(a.budgeted_amount || 0) - Number(a.committed_amount || 0) - Number(a.budget_amount_consumed || 0);
                     return (
                       <option key={a.id} value={a.id}>
                         {a.entity_name || 'Global Pool'} · {a.asset_name || 'All Assets'} (Available: ₹{avail.toLocaleString('en-IN')})
