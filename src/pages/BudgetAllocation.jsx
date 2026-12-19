@@ -1148,10 +1148,40 @@ export default function BudgetAllocation() {
                   </SmartSelect>
                 </div>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-                <button type="button" className="btn btn-ghost" onClick={() => setEntityModal(null)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" style={{ padding: '0 28px' }}>Submit</button>
-              </div>
+              {entityModal.mode === 'add' && (() => {
+                const existingMatch = entities.find(ent =>
+                  Number(ent.sbu_id || 0) === Number(entityForm.sbu_id || 0)
+                  && Number(ent.b_fun_id || 0) === Number(entityForm.b_fun_id || 0)
+                  && Number(ent.loc_id || 0) === Number(entityForm.loc_id || 0)
+                );
+                return (
+                  <>
+                    {existingMatch && (
+                      <div style={{
+                        marginTop: '16px', padding: '12px 16px', borderRadius: '8px',
+                        border: '1px solid var(--warning-border, #f59e0b)',
+                        background: 'var(--warning-bg, rgba(245, 158, 11, 0.1))',
+                        color: 'var(--warning-text, #b45309)',
+                        fontSize: '13px', fontWeight: 600,
+                      }}>
+                        A similar Budget Entity (<strong>{existingMatch.entity_name}</strong>) already exists — saving will update that entity instead of creating a duplicate.
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
+                      <button type="button" className="btn btn-ghost" onClick={() => setEntityModal(null)}>Cancel</button>
+                      <button type="submit" className="btn btn-primary" style={{ padding: '0 28px' }}>
+                        {existingMatch ? 'Update Existing Entity' : 'Submit'}
+                      </button>
+                    </div>
+                  </>
+                );
+              })()}
+              {entityModal.mode !== 'add' && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
+                  <button type="button" className="btn btn-ghost" onClick={() => setEntityModal(null)}>Cancel</button>
+                  <button type="submit" className="btn btn-primary" style={{ padding: '0 28px' }}>Submit</button>
+                </div>
+              )}
             </form>
           </div>
         </div>
